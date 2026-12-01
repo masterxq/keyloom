@@ -9,9 +9,10 @@ that keeps every n-th line). Steps: tokenisation into word forms (case kept), tr
 word, vocabulary of the most frequent forms, interpolated modified Kneser-Ney estimates for orders 1..3, pruning
 of rare bigrams and trigrams and conversion to backoff form.
 
-usage: build_lm.py -o model.bin [--vocab N] [--min2 C] [--min3 C] file[:weight] ...
+usage: build_lm.py -o model.bin [--vocab N] [--min2 C] [--min3 C] [--thin WORD,...] [--thin-keep N] file[:weight] ...
   A weight of 3 counts every sentence three times, a weight of 0.5 keeps every second sentence.
-  Lines of .tsv files are taken from the last column.
+  Lines of .tsv files are taken from the last column. --thin keeps only every N-th sentence (default 6) that
+  contains one of the given words: example sentence collections overuse a few names.
 """
 
 import argparse
@@ -27,7 +28,8 @@ BITS = 18  # vocabulary ids below 2^18
 UNK, BOS = 0, 1
 
 
-def sentences(path, weight):
+def sentences(path, weight, thin=frozenset(), thin_keep=1):
+    seen_thin = 0
     keep_every = 1
     repeat = 1
     if weight < 1:
@@ -44,6 +46,10 @@ def sentences(path, weight):
             line = line.replace("’", "'").replace("‘", "'")
             for s in SENTENCE_END.split(line):
                 toks = WORD.findall(s)
+                if thin and not thin.isdisjoint(toks):
+                    seen_thin += 1
+                    if seen_thin % thin_keep:
+                        continue
                 if toks:
                     yield toks, repeat
 
@@ -54,9 +60,12 @@ def main():
     ap.add_argument("--vocab", type=int, default=200000)
     ap.add_argument("--min2", type=int, default=2, help="minimum count of a stored bigram")
     ap.add_argument("--min3", type=int, default=2, help="minimum count of a stored trigram")
+    ap.add_argument("--thin", default="", help="comma separated words whose sentences are thinned out")
+    ap.add_argument("--thin-keep", type=int, default=6, help="keep every n-th sentence with a --thin word")
     ap.add_argument("inputs", nargs="+")
     a = ap.parse_args()
 
+    thin = frozenset(w for w in a.thin.split(",") if w)
     sources = []
     for spec in a.inputs:
         path, _, w = spec.partition(":")
@@ -67,7 +76,7 @@ def main():
     inner = Counter()
     first = Counter()
     for path, w in sources:
-        for toks, rep in sentences(path, w):
+        for toks, rep in sentences(path, w, thin, a.thin_keep):
             first[toks[0]] += rep
             for t in toks[1:]:
                 inner[t] += rep
@@ -97,7 +106,7 @@ def main():
     bi = Counter()
     uni = Counter()
     for path, w in sources:
-        for toks, rep in sentences(path, w):
+        for toks, rep in sentences(path, w, thin, a.thin_keep):
             seq = [BOS] + [ids.get(truecase(toks[0]), UNK)] + [ids.get(t, UNK) for t in toks[1:]]
             for i in range(1, len(seq)):
                 uni[seq[i]] += rep
