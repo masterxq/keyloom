@@ -7,8 +7,8 @@
 #include "longpresstrigger.h"
 
 #include "diacriticsdataloader.h"
+#include "keyloomsettings.h"
 #include "logging.h"
-#include "moblixkeyboardsettings.h"
 
 #include <KLocalizedString>
 

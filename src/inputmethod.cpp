@@ -27,7 +27,7 @@ InputMethod::InputMethod()
         this,
         [this]() {
             if (!isActive()) {
-                qCDebug(PlasmaKeyboard) << "Connection to the Wayland compositor has been lost; exiting moblix-keyboard.";
+                qCDebug(PlasmaKeyboard) << "Connection to the Wayland compositor has been lost; exiting keyloom.";
                 QCoreApplication::quit();
             }
         },

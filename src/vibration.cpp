@@ -18,7 +18,7 @@ void Vibration::vibrate(int durationMs)
         m_interface = new OrgSigxcpuFeedbackHapticInterface(QStringLiteral("org.sigxcpu.Feedback"), objectPath, QDBusConnection::sessionBus(), this);
     }
 
-    const QString appId = QStringLiteral("org.codeberg.moblix.keyboard");
+    const QString appId = QStringLiteral("io.github.masterxq.keyloom");
     const VibrationEvent event{1.0, static_cast<quint32>(durationMs)};
     const VibrationEventList pattern = {event};
 

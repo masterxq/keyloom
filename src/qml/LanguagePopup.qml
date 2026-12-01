@@ -11,7 +11,7 @@ import QtQuick.VirtualKeyboard.Settings
 import QtQuick.Templates as T
 
 import org.kde.kirigami as Kirigami
-import org.codeberg.moblix.keyboard.lib as PlasmaKeyboard
+import io.github.masterxq.keyloom.lib as PlasmaKeyboard
 
 T.Popup {
     id: root

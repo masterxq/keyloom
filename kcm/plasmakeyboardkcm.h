@@ -9,7 +9,7 @@
 
 #include <KQuickManagedConfigModule>
 
-#include "moblixkeyboardsettings.h"
+#include "keyloomsettings.h"
 
 class PlasmaKeyboardKcm : public KQuickManagedConfigModule
 {

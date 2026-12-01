@@ -9,8 +9,8 @@
 #include "inputlisteneritem.h"
 #include "inputmethod_p.h"
 #include "keyboardassist.h"
+#include "keyloomsettings.h"
 #include "logging.h"
-#include "moblixkeyboardsettings.h"
 
 #include "overlay/longpresstrigger.h"
 #include "overlay/overlaycontroller.h"

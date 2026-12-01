@@ -4,9 +4,9 @@
   SPDX-FileCopyrightText: 2025 Aleix Pol Gonzalez <aleixpol@kde.org>
  -->
 <component type="inputmethod">
-  <id>org.codeberg.moblix.keyboard</id>
-  <name>Moblix Keyboard</name>
-  <name xml:lang="de">Moblix-Tastatur</name>
+  <id>io.github.masterxq.keyloom</id>
+  <name>Keyloom</name>
+  <name xml:lang="de">Keyloom</name>
   <summary>On-Screen Keyboard for Plasma</summary>
   <summary xml:lang="ar">لوحة المفاتيح على الشّاشة لبلازما</summary>
   <summary xml:lang="bg">Екранна клавиатура за Plasma</summary>

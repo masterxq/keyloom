@@ -8,7 +8,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 
-import org.codeberg.moblix.keyboard
+import io.github.masterxq.keyloom
 
 /**
  * Generic window for overlay popups.

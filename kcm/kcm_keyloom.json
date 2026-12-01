@@ -44,7 +44,7 @@
                 "Name[zh_TW]": "Devin Lin"
             }
         ],
-        "Description": "Configuration for Moblix Keyboard",
+        "Description": "Configuration for Keyloom",
         "FormFactors": [
             "desktop",
             "handset",
@@ -53,10 +53,10 @@
         ],
         "Icon": "input-keyboard",
         "License": "GPL",
-        "Name": "Moblix Keyboard",
-        "Website": "https://codeberg.org/moblix",
-        "Name[de]": "Moblix-Tastatur",
-        "Description[de]": "Einstellungen der Moblix-Tastatur"
+        "Name": "Keyloom",
+        "Website": "https://github.com/masterxq/keyloom",
+        "Name[de]": "Keyloom",
+        "Description[de]": "Einstellungen von Keyloom"
     },
     "X-KDE-Keywords": "onscreen,osk,virtualkeyboard,keyboard,popup,characters,diacritics,symbols,alternate,long,press,overlay",
     "X-KDE-Keywords[ar]": "على الشاشة,لوحة المفاتيح الافتراضية,لوحة المفاتيح,نافذة منبثقة,أحرف,علامات تشكيل,رموز,بديل,ضغط مطول,تراكب",

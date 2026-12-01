@@ -10,8 +10,8 @@ import QtQuick.Controls as QQC2
 import QtQuick.VirtualKeyboard
 import QtQuick.VirtualKeyboard.Settings
 
-import org.codeberg.moblix.keyboard
-import org.codeberg.moblix.keyboard.lib as PlasmaKeyboard
+import io.github.masterxq.keyloom
+import io.github.masterxq.keyloom.lib as PlasmaKeyboard
 
 import org.kde.kirigami as Kirigami
 
@@ -164,7 +164,7 @@ InputPanelWindow {
             }
 
             Component.onCompleted: {
-                VirtualKeyboardSettings.styleName = "Moblix";
+                VirtualKeyboardSettings.styleName = "Keyloom";
                 inputPanel.updateLocales();
             }
         }

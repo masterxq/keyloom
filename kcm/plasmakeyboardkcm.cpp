@@ -10,7 +10,7 @@
 
 #include <qqml.h>
 
-K_PLUGIN_CLASS_WITH_JSON(PlasmaKeyboardKcm, "kcm_moblixkeyboard.json")
+K_PLUGIN_CLASS_WITH_JSON(PlasmaKeyboardKcm, "kcm_keyloom.json")
 
 PlasmaKeyboardKcm::PlasmaKeyboardKcm(QObject *parent, const KPluginMetaData &metaData)
     : KQuickManagedConfigModule(parent, metaData)
@@ -19,7 +19,7 @@ PlasmaKeyboardKcm::PlasmaKeyboardKcm(QObject *parent, const KPluginMetaData &met
 
     // clang-format off
     qmlRegisterSingletonInstance<PlasmaKeyboardSettings>(
-        "org.codeberg.moblix.keyboard.settings",
+        "io.github.masterxq.keyloom.settings",
         1,
         0,
         "PlasmaKeyboardSettings",

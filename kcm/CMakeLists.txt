@@ -3,16 +3,16 @@
 
 add_definitions(-DQT_NO_KEYWORDS)
 
-kcmutils_add_qml_kcm(kcm_moblixkeyboard)
+kcmutils_add_qml_kcm(kcm_keyloom)
 
-kconfig_add_kcfg_files(kcm_moblixkeyboard GENERATE_MOC ../src/moblixkeyboardsettings.kcfgc)
+kconfig_add_kcfg_files(kcm_keyloom GENERATE_MOC ../src/keyloomsettings.kcfgc)
 
-target_sources(kcm_moblixkeyboard PRIVATE
+target_sources(kcm_keyloom PRIVATE
     plasmakeyboardkcm.cpp
     plasmakeyboardkcm.h
 )
 
-target_link_libraries(kcm_moblixkeyboard PRIVATE
+target_link_libraries(kcm_keyloom PRIVATE
     Qt::Core
     Qt::Qml
     KF6::CoreAddons

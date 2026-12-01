@@ -95,9 +95,24 @@ msgid "Speech recognition is not available"
 msgstr "Spracherkennung nicht verfügbar"
 
 #: src/main.cpp
-msgid "Moblix Keyboard"
-msgstr "Moblix-Tastatur"
+msgid "Keyloom"
+msgstr "Keyloom"
 
 #: src/main.cpp
-msgid "An on-screen keyboard for Plasma Mobile with word prediction and speech input"
-msgstr "Bildschirmtastatur für Plasma Mobile mit Wortvorschlägen und Spracheingabe"
+msgid "An on-screen keyboard for Plasma with word prediction and speech input"
+msgstr "Bildschirmtastatur für Plasma mit Wortvorschlägen und Spracheingabe"
+
+#: keyboardassist.cpp
+msgctxt "@info %1 language name"
+msgid "%1: the keyboard has no word suggestions and no dictation for this language yet. You can ask for them in a ticket on GitHub."
+msgstr "%1: Für diese Sprache gibt es noch keine Wortvorschläge und keine Spracheingabe. Wünsche dazu bitte als Ticket auf GitHub."
+
+#: keyboardassist.cpp
+msgctxt "@info %1 language name, %2 package name"
+msgid "%1: word suggestions need the package %2."
+msgstr "%1: Für Wortvorschläge fehlt das Paket %2."
+
+#: keyboardassist.cpp
+msgctxt "@info %1 language name, %2 package name"
+msgid "%1: dictation needs the package %2."
+msgstr "%1: Für die Spracheingabe fehlt das Paket %2."

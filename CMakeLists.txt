@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.16)
 
 set(PROJECT_VERSION "6.8.3")
 
-project(moblix-keyboard VERSION ${PROJECT_VERSION})
+project(keyloom VERSION ${PROJECT_VERSION})
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -34,7 +34,7 @@ include(KDEGitCommitHooks)
 
 option(PLASMA_KEYBOARD_SOUNDS_ENABLED "Whether to enable sound effect support, requires GPLv3 compliance" ON)
 option(PLASMA_KEYBOARD_VIBRATION_ENABLED "Whether to enable haptic feedback via vibrations, requires GPLv3 compliance" ON)
-set(MOBLIX_KEYBOARD_ISSUES_URL "" CACHE STRING "Where users ask for languages the keyboard has no models for (shown in the keyboard)")
+set(KEYLOOM_ISSUES_URL "https://github.com/masterxq/keyloom/issues" CACHE STRING "Where users ask for languages the keyboard has no models for (shown in the keyboard)")
 
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
     Multimedia

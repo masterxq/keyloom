@@ -4,10 +4,10 @@
 */
 
 #include "keyboardassist.h"
-#include "config-moblix-keyboard.h"
+#include "config-keyloom.h"
 #include "inputplugin.h"
+#include "keyloomsettings.h"
 #include "logging.h"
-#include "moblixkeyboardsettings.h"
 
 #include <KLocalizedString>
 #include <KSystemClipboard>
@@ -23,7 +23,7 @@ bool isSeparator(QChar c)
     return c.isSpace() || c.isPunct();
 }
 
-// Languages with model packages (moblix-keyboard-prediction-<code>, moblix-keyboard-speech-<code>)
+// Languages with model packages (keyloom-prediction-<code>, keyloom-speech-<code>)
 const QStringList ModelLanguages = {QStringLiteral("de"), QStringLiteral("en")};
 
 QString languageName(const QString &code)
@@ -127,7 +127,7 @@ void KeyboardAssist::updateLanguage()
     if (auto it = m_predictors.find(language); it != m_predictors.end()) {
         predictor = it->second.get();
     } else {
-        const QString lm = QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("moblix-keyboard/prediction/%1.lm").arg(language));
+        const QString lm = QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("keyloom/prediction/%1.lm").arg(language));
         if (!lm.isEmpty()) {
             auto p = std::make_unique<prediction::Predictor>(language);
             if (p->loadBaseModel(lm)) {
@@ -165,8 +165,8 @@ void KeyboardAssist::updateMissingInfo()
         info = i18nc("@info %1 language name",
                      "%1: the keyboard has no word suggestions and no dictation for this language yet. You can ask for them in a ticket on GitHub.",
                      name);
-        if (!QStringLiteral(MOBLIX_KEYBOARD_ISSUES_URL).isEmpty()) {
-            info += QLatin1Char('\n') + QStringLiteral(MOBLIX_KEYBOARD_ISSUES_URL);
+        if (!QStringLiteral(KEYLOOM_ISSUES_URL).isEmpty()) {
+            info += QLatin1Char('\n') + QStringLiteral(KEYLOOM_ISSUES_URL);
         }
     } else {
         QStringList lines;
@@ -174,13 +174,13 @@ void KeyboardAssist::updateMissingInfo()
             lines << i18nc("@info %1 language name, %2 package name",
                            "%1: word suggestions need the package %2.",
                            name,
-                           QStringLiteral("moblix-keyboard-prediction-") + m_language);
+                           QStringLiteral("keyloom-prediction-") + m_language);
         }
         if (!m_speech->available()) {
             lines << i18nc("@info %1 language name, %2 package name",
                            "%1: dictation needs the package %2.",
                            name,
-                           QStringLiteral("moblix-keyboard-speech-") + m_language);
+                           QStringLiteral("keyloom-speech-") + m_language);
         }
         info = lines.join(QLatin1Char('\n'));
     }

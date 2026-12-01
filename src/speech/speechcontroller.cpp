@@ -23,7 +23,7 @@
 #include <malloc.h>
 #endif
 
-Q_LOGGING_CATEGORY(Speech, "org.codeberg.moblix.keyboard.speech", QtWarningMsg)
+Q_LOGGING_CATEGORY(Speech, "io.github.masterxq.keyloom.speech", QtWarningMsg)
 
 namespace speech
 {
@@ -167,7 +167,7 @@ void SpeechController::setLanguage(const QString &language)
 
 QString SpeechController::modelDirectory() const
 {
-    const QString rel = QStringLiteral("moblix-keyboard/speech/") + m_language;
+    const QString rel = QStringLiteral("keyloom/speech/") + m_language;
     const QString dir = QStandardPaths::locate(QStandardPaths::GenericDataLocation, rel, QStandardPaths::LocateDirectory);
     return dir;
 }

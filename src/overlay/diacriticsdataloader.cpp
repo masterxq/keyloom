@@ -23,8 +23,8 @@ using namespace Qt::StringLiterals;
 static constexpr int kExpectedVersion = 1;
 
 /// Relative path beneath GenericDataLocation where all diacritics JSON files are expected
-/// (e.g. `~/.local/share/moblix-keyboard/diacritics/` or the installed `/usr/share/` equivalent).
-static const QString kDataSubPath = u"moblix-keyboard/diacritics/"_s;
+/// (e.g. `~/.local/share/keyloom/diacritics/` or the installed `/usr/share/` equivalent).
+static const QString kDataSubPath = u"keyloom/diacritics/"_s;
 
 /// File name of the language-neutral base diacritics map, located under kDataSubPath.
 /// This file defines the default set of alternates for every supported base character.
@@ -55,7 +55,7 @@ QHash<QChar, QStringList> DiacriticsDataLoader::loadMap(const QStringList &enabl
 
 QHash<QChar, QStringList> DiacriticsDataLoader::loadBaseMap()
 {
-    // Try GenericDataLocation first (e.g., ~/.local/share/moblix-keyboard/diacritics/base.json or the installed equivalent).
+    // Try GenericDataLocation first (e.g., ~/.local/share/keyloom/diacritics/base.json or the installed equivalent).
     const QString path = QStandardPaths::locate(QStandardPaths::GenericDataLocation, kDataSubPath + kBaseFileName);
     if (!path.isEmpty()) {
         const QHash<QChar, QStringList> result = parseJsonFile(path);

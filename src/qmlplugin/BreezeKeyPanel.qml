@@ -6,7 +6,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.VirtualKeyboard
 import QtQuick.VirtualKeyboard.Styles
 
-import org.codeberg.moblix.keyboard
+import io.github.masterxq.keyloom
 import org.kde.kirigami as Kirigami
 
 KeyPanel {
