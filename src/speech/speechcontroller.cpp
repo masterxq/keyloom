@@ -19,6 +19,10 @@
 #include <algorithm>
 #include <cmath>
 
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
+
 Q_LOGGING_CATEGORY(Speech, "org.codeberg.moblix.keyboard.speech", QtWarningMsg)
 
 namespace speech
@@ -80,6 +84,11 @@ public:
     void unload()
     {
         m_model.reset();
+#ifdef __GLIBC__
+        // The model weights and the inference buffers are large heap blocks; give the freed
+        // memory back to the system instead of keeping it in the allocator.
+        malloc_trim(0);
+#endif
     }
 
     void recognize(int sequence, int utterance, bool final, const std::vector<float> &audio)
