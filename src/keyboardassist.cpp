@@ -253,9 +253,7 @@ void KeyboardAssist::paste()
     if (!data || !data->hasText() || !m_input->hasContext()) {
         return;
     }
-    if (hasSelection()) {
-        deleteSelection();
-    }
+    // A committed string replaces the selection of the client
     m_input->commit(data->text());
     scheduleUpdate();
 }
@@ -280,18 +278,17 @@ void KeyboardAssist::cut()
     }
     copy();
     deleteSelection();
-    m_input->commit(QString());
     scheduleUpdate();
 }
 
 void KeyboardAssist::deleteSelection()
 {
-    // Positions are byte offsets in the surrounding text; the deletion applies with the next commit
-    const int cursor = int(m_input->cursorPos());
-    const int anchor = int(m_input->anchorPos());
-    const int start = std::min(cursor, anchor);
-    const int length = std::abs(cursor - anchor);
-    m_input->deleteSurroundingText(start - cursor, length);
+    // text-input-v2 (Qt) and v3 count delete_surrounding_text from the edges of the selection, not
+    // from the cursor, and an empty commit leaves the selection in place. A committed string replaces
+    // the selection, so the selection becomes one space which is then deleted.
+    m_input->commit(QStringLiteral(" "));
+    m_input->deleteSurroundingText(-1, 1);
+    m_input->commit(QString());
 }
 
 void KeyboardAssist::toggleSpeech()
