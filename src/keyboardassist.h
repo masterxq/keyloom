@@ -83,6 +83,8 @@ private:
     QString textBeforeCursor() const;
     QString textAfterCursor() const;
     bool learningAllowed() const;
+    /// Password and other fields whose text must not leave them
+    bool secretField() const;
     void scheduleUpdate();
     void updateSuggestions();
     void commitSpeech(const QString &text);

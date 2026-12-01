@@ -54,6 +54,11 @@ KeyboardAssist::KeyboardAssist(InputPlugin *input, QObject *parent)
     });
     connect(m_input, &InputPlugin::contentTypeChanged, this, [this] {
         Q_EMIT predictionActiveChanged();
+        Q_EMIT speechAvailableChanged();
+        Q_EMIT selectionChanged();
+        if (secretField() && m_speech->state() != speech::SpeechController::Idle) {
+            m_speech->cancel();
+        }
         scheduleUpdate();
     });
     connect(m_input, &InputPlugin::surroundingTextChanged, this, [this] {
@@ -96,8 +101,7 @@ bool KeyboardAssist::predictionActive() const
     if (!m_locale.isEmpty() && !m_locale.startsWith(QLatin1String("de"))) {
         return false;
     }
-    const auto hints = m_input->contentHint();
-    if (hints & (InputPlugin::content_hint_password | InputPlugin::content_hint_sensitive_data | InputPlugin::content_hint_hidden_text)) {
+    if (secretField()) {
         return false;
     }
     switch (m_input->contentPurpose()) {
@@ -110,6 +114,13 @@ bool KeyboardAssist::predictionActive() const
     }
 }
 
+bool KeyboardAssist::secretField() const
+{
+    const auto hints = m_input->contentHint();
+    return (hints & (InputPlugin::content_hint_password | InputPlugin::content_hint_sensitive_data | InputPlugin::content_hint_hidden_text))
+        || m_input->contentPurpose() == InputPlugin::content_purpose_password;
+}
+
 bool KeyboardAssist::learningAllowed() const
 {
     return predictionActive() && m_input->contentPurpose() != InputPlugin::content_purpose_name;
@@ -117,7 +128,8 @@ bool KeyboardAssist::learningAllowed() const
 
 bool KeyboardAssist::speechAvailable() const
 {
-    return m_speech->available();
+    // Dictated text shows as preedit and would be recognised from audio: not for secret fields
+    return m_speech->available() && !secretField();
 }
 
 bool KeyboardAssist::canPaste() const
@@ -128,7 +140,8 @@ bool KeyboardAssist::canPaste() const
 
 bool KeyboardAssist::hasSelection() const
 {
-    return m_input->hasContext() && m_input->cursorPos() != m_input->anchorPos();
+    // No cut and copy of the text of secret fields
+    return m_input->hasContext() && m_input->cursorPos() != m_input->anchorPos() && !secretField();
 }
 
 QString KeyboardAssist::textBeforeCursor() const
@@ -178,10 +191,17 @@ void KeyboardAssist::acceptSuggestion(int index)
     const QString before = textBeforeCursor();
     const prediction::TextContext ctx = prediction::parseContext(before);
     const int prefixBytes = before.right(ctx.prefix.size()).toUtf8().size();
-    if (prefixBytes > 0) {
-        m_input->deleteSurroundingText(-prefixBytes, prefixBytes);
+    // The rest of a word the cursor stands in is replaced as well
+    QString after = textAfterCursor();
+    int suffix = 0;
+    while (suffix < after.size() && (after[suffix].isLetterOrNumber() || after[suffix] == QLatin1Char('-') || after[suffix] == QLatin1Char('\''))) {
+        ++suffix;
     }
-    const QString after = textAfterCursor();
+    const int suffixBytes = after.left(suffix).toUtf8().size();
+    after = after.mid(suffix);
+    if (prefixBytes + suffixBytes > 0) {
+        m_input->deleteSurroundingText(-prefixBytes, prefixBytes + suffixBytes);
+    }
     const bool spaceFollows = !after.isEmpty() && after[0].isSpace();
     const QString commit = spaceFollows ? word : word + QLatin1Char(' ');
     m_input->commit(commit);
