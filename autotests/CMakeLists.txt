@@ -31,3 +31,9 @@ ecm_add_test(numberstest.cpp ${CMAKE_SOURCE_DIR}/src/speech/numbers.cpp
     LINK_LIBRARIES Qt::Core Qt::Test
 )
 target_include_directories(numberstest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
+ecm_add_test(numbersentest.cpp ${CMAKE_SOURCE_DIR}/src/speech/numbers_en.cpp
+    TEST_NAME numbersentest
+    LINK_LIBRARIES Qt::Core Qt::Test
+)
+target_include_directories(numbersentest PRIVATE ${CMAKE_SOURCE_DIR}/src)

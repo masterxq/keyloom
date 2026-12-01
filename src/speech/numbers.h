@@ -29,4 +29,21 @@ namespace speech
  */
 QString writeNumbers(const QString &text);
 
+/**
+ * Writes English number words of recognised text as digits where written English uses digits.
+ *
+ * Digits are written for
+ * - cardinal numbers from 10 on ("twenty five" -> "25", "ten thousand" -> "10,000"), except
+ *   "hundred" and "thousand" without a number before them,
+ * - any cardinal number before a unit or currency ("five percent", "two kilometres") or after a word
+ *   that introduces a number ("page four", "platform two"),
+ * - years and decades ("nineteen forty" -> "1940", "nineteen oh five" -> "1905", "nineteen fifties" -> "1950s",
+ *   "the eighteen hundreds" -> "the 1800s"),
+ * - decimal numbers ("three point five" -> "3.5"),
+ * - three and more single digits in a row (phone numbers, codes),
+ * - ordinal numbers from 10 on and next to a month ("August fifth" -> "August 5th").
+ * Numbers below ten stay words otherwise; "one fifty", "two thirty" (prices, times) stay words.
+ * Numbers from 10,000 on get a comma every three digits.
+ */
+QString writeNumbersEnglish(const QString &text);
 }

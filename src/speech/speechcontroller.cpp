@@ -98,9 +98,11 @@ public:
         if (m_model && !audio.empty()) {
             RecognitionTiming timing;
             text = tidy(QString::fromStdString(m_model->recognize(audio.data(), audio.size(), &timing)));
+            // The models write numbers as words
             if (m_language == QLatin1String("de")) {
-                // The German model writes numbers as words
                 text = writeNumbers(text);
+            } else if (m_language == QLatin1String("en")) {
+                text = writeNumbersEnglish(text);
             }
             qCDebug(Speech) << (final ? "final" : "partial") << audio.size() / double(SampleRate) << "s audio," << timing.encoderMs + timing.decoderMs
                             << "ms:" << text;

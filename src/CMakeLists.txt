@@ -53,6 +53,7 @@ target_sources(keyloom PRIVATE
     speech/melfeatures.cpp
     speech/melfeatures.h
     speech/numbers.cpp
+    speech/numbers_en.cpp
     speech/numbers.h
     speech/transducer.cpp
     speech/transducer.h
