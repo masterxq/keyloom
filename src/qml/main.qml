@@ -98,13 +98,28 @@ InputPanelWindow {
 
         // Never let width & height to be 0, otherwise it can cause problems for setting interactiveRegion
         width: inputPanel.width > 0 ? (inputPanel.width + padding * 2) : 100
-        height: inputPanel.height > 0 ? (inputPanel.height + padding * 2) : 100
+        height: inputPanel.height > 0 ? (inputPanel.height + strip.height + padding * 2) : 100
+
+        SuggestionStrip {
+            id: strip
+            assist: thing.assist
+            anchors {
+                top: parent.top
+                topMargin: parent.padding
+                left: inputPanel.left
+                right: inputPanel.right
+            }
+            onFeedback: {
+                if (PlasmaKeyboardSettings.vibrationEnabled) {
+                    Vibration.vibrate(PlasmaKeyboardSettings.vibrationMs);
+                }
+            }
+        }
 
         InputPanel {
             id: inputPanel
             anchors {
-                top: parent.top
-                topMargin: parent.padding
+                top: strip.bottom
                 left: parent.left
                 leftMargin: parent.padding
             }

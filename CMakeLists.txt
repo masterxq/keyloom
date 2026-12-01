@@ -36,6 +36,7 @@ option(PLASMA_KEYBOARD_SOUNDS_ENABLED "Whether to enable sound effect support, r
 option(PLASMA_KEYBOARD_VIBRATION_ENABLED "Whether to enable haptic feedback via vibrations, requires GPLv3 compliance" ON)
 
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
+    Multimedia
     Core
     Gui
     Qml
@@ -47,6 +48,7 @@ find_package(Qt6GuiPrivate ${QT_MIN_VERSION} REQUIRED NO_MODULE)
 find_package(Qt6WaylandClientPrivate ${QT_MIN_VERSION} REQUIRED NO_MODULE)
 
 find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS
+    GuiAddons
     CoreAddons
     I18n
     KCMUtils
@@ -63,6 +65,7 @@ ecm_set_disabled_deprecation_versions(QT 6.11.0
 ecm_setup_version(${PROJECT_VERSION} VARIABLE_PREFIX PLASMA_KEYBOARD VERSION_HEADER plasma_keyboard_version.h)
 
 find_package(PkgConfig REQUIRED)
+find_package(onnxruntime REQUIRED)
 pkg_check_modules(XKBCommon REQUIRED IMPORTED_TARGET xkbcommon)
 
 find_package(Wayland 1.2 REQUIRED COMPONENTS Client)

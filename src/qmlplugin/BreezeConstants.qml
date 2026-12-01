@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 
 import QtQuick
+import QtQuick.Window
 
 import org.kde.kirigami as Kirigami
 
@@ -44,6 +45,13 @@ QtObject {
     property color selectionListBackgroundColor: primaryColor
     property color navigationHighlightColor: Qt.rgba(navigationHighlightBorderColor.r, navigationHighlightBorderColor.g, navigationHighlightBorderColor.b, 0.3)
     property color navigationHighlightBorderColor: Kirigami.Theme.highlightColor
+
+    // Height of the panel plasma-keyboard uses for the keys alone: 30 % of the screen height, at least 150
+    readonly property real panelHeight: Math.max(Screen.height * 0.3, 150)
+    // Suggestion strip above the keys
+    readonly property real stripHeight: Screen.height > Screen.width ? 36 : 28
+    // The keys give up the height of the strip, down to rows of 32 (4 rows plus margins)
+    readonly property real keysHeight: Math.max(panelHeight - stripHeight, 136)
 
     readonly property real buttonRadius: Kirigami.Units.cornerRadius
     readonly property real popupRadius: Kirigami.Units.cornerRadius

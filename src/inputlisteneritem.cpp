@@ -8,6 +8,7 @@
 
 #include "inputlisteneritem.h"
 #include "inputmethod_p.h"
+#include "keyboardassist.h"
 #include "logging.h"
 #include "moblixkeyboardsettings.h"
 
@@ -18,6 +19,7 @@
 
 #include <QLoggingCategory>
 #include <QTextFormat>
+#include <QVirtualKeyboardInputContext>
 
 #include <set>
 
@@ -49,6 +51,7 @@ Q_GLOBAL_STATIC_WITH_ARGS(const QList<Qt::Key>, KEYBOARD_NAVIGATION_ACTIVE_CAPTU
 InputListenerItem::InputListenerItem()
     : m_input(&(*s_im))
     , m_overlayController(new OverlayController(&m_input, this))
+    , m_assist(new KeyboardAssist(&m_input, this))
 {
     // Grab and listen to physical keyboard input
     m_input.setGrabbing(true);
@@ -103,7 +106,11 @@ InputListenerItem::InputListenerItem()
         QGuiApplication::inputMethod()->reset();
     });
     connect(QGuiApplication::inputMethod(), &QInputMethod::visibleChanged, this, [this] {
-        window()->setVisible(QGuiApplication::inputMethod()->isVisible());
+        const bool visible = QGuiApplication::inputMethod()->isVisible();
+        window()->setVisible(visible);
+        if (!visible) {
+            m_assist->panelHidden();
+        }
     });
 
     connect(&m_input, &InputPlugin::keyPressed, this, [this](QKeyEvent *keyEvent) {
@@ -187,9 +194,21 @@ OverlayController *InputListenerItem::overlayController() const
     return m_overlayController;
 }
 
-void InputListenerItem::setEngine(QVirtualKeyboardInputEngine * /*engine*/)
+KeyboardAssist *InputListenerItem::assist() const
 {
-    // TODO: hook into engine events if necessary?
+    return m_assist;
+}
+
+void InputListenerItem::setEngine(QVirtualKeyboardInputEngine *engine)
+{
+    if (!engine || !engine->inputContext()) {
+        return;
+    }
+    QVirtualKeyboardInputContext *context = engine->inputContext();
+    m_assist->setLocale(context->locale());
+    connect(context, &QVirtualKeyboardInputContext::localeChanged, this, [this, context] {
+        m_assist->setLocale(context->locale());
+    });
 }
 
 QVariant InputListenerItem::inputMethodQuery(Qt::InputMethodQuery query) const
@@ -340,6 +359,11 @@ void InputListenerItem::keyPressEvent(QKeyEvent *event)
     for (auto key : keys) {
         // Simulate key press only if it's not textual
         if (event->text().isEmpty() || key == XKB_KEY_Return) { // (return is technically "\n")
+            if (key == XKB_KEY_Return) {
+                m_assist->aboutToCommit(QStringLiteral("\n"));
+            } else if (key == XKB_KEY_BackSpace) {
+                m_assist->backspaceSent();
+            }
             m_input.keysym(QDateTime::currentMSecsSinceEpoch(), key, InputPlugin::Pressed, 0);
         }
     }
@@ -358,6 +382,7 @@ void InputListenerItem::keyReleaseEvent(QKeyEvent *event)
             m_input.keysym(QDateTime::currentMSecsSinceEpoch(), key, InputPlugin::Released, 0);
         } else {
             // If we have text coming as a key event, use it to commit the string
+            m_assist->aboutToCommit(event->text());
             m_input.commit(event->text());
         }
     }
@@ -396,6 +421,7 @@ void InputListenerItem::inputMethodEvent(QInputMethodEvent *event)
 
     // Commit string if there is something to commit, or we did a replacement
     if (needsReplacement || !commit.isEmpty()) {
+        m_assist->aboutToCommit(commit);
         m_input.commit(commit);
     }
 

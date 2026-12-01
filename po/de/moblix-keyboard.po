@@ -73,3 +73,31 @@ msgstr "Texterweiterung"
 #: qml/LanguagePopup.qml:116
 msgid "Settings"
 msgstr "Einstellungen"
+
+#: qml/SuggestionStrip.qml
+msgctxt "@info:status speech recognition"
+msgid "Loading speech recognition…"
+msgstr "Spracherkennung wird geladen …"
+
+#: qml/SuggestionStrip.qml
+msgctxt "@info:status speech recognition"
+msgid "Finishing…"
+msgstr "Wird abgeschlossen …"
+
+#: qml/SuggestionStrip.qml
+msgctxt "@info:status speech recognition"
+msgid "Speak now"
+msgstr "Jetzt sprechen"
+
+#: qml/SuggestionStrip.qml
+msgctxt "@info:status speech recognition"
+msgid "Speech recognition is not available"
+msgstr "Spracherkennung nicht verfügbar"
+
+#: src/main.cpp
+msgid "Moblix Keyboard"
+msgstr "Moblix-Tastatur"
+
+#: src/main.cpp
+msgid "An on-screen keyboard for Plasma Mobile with word prediction and speech input"
+msgstr "Bildschirmtastatur für Plasma Mobile mit Wortvorschlägen und Spracheingabe"

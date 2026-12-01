@@ -18,6 +18,7 @@
 #include "inputplugin.h"
 
 class OverlayController;
+class KeyboardAssist;
 
 class InputListenerItem : public QQuickItem
 {
@@ -34,6 +35,11 @@ class InputListenerItem : public QQuickItem
      */
     Q_PROPERTY(OverlayController *overlayController READ overlayController CONSTANT)
 
+    /**
+     * Word suggestions, clipboard actions and dictation for the suggestion strip.
+     */
+    Q_PROPERTY(KeyboardAssist *assist READ assist CONSTANT)
+
 public:
     InputListenerItem();
 
@@ -49,6 +55,7 @@ public:
      * Get the overlay controller.
      */
     OverlayController *overlayController() const;
+    KeyboardAssist *assist() const;
 
 Q_SIGNALS:
     void keyNavigationPressed(int key);
@@ -57,5 +64,6 @@ Q_SIGNALS:
 private:
     InputPlugin m_input;
     OverlayController *m_overlayController = nullptr;
+    KeyboardAssist *m_assist = nullptr;
     bool m_keyboardNavigationActive = false;
 };

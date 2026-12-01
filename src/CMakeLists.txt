@@ -44,6 +44,18 @@ target_sources(moblix-keyboard PRIVATE
     overlay/prefixquerytrigger.h
     overlay/textexpansiontrigger.cpp
     overlay/textexpansiontrigger.h
+    keyboardassist.cpp
+    keyboardassist.h
+    prediction/ngrammodel.cpp
+    prediction/ngrammodel.h
+    prediction/predictor.cpp
+    prediction/predictor.h
+    speech/melfeatures.cpp
+    speech/melfeatures.h
+    speech/transducer.cpp
+    speech/transducer.h
+    speech/speechcontroller.cpp
+    speech/speechcontroller.h
 )
 
 if(PLASMA_KEYBOARD_VIBRATION_ENABLED)
@@ -64,6 +76,9 @@ if(PLASMA_KEYBOARD_SOUND_ENABLED)
         soundresources.qrc
     )
 endif()
+
+# ONNX Runtime reports errors through C++ exceptions
+kde_source_files_enable_exceptions(speech/transducer.cpp)
 
 ecm_qt_declare_logging_category(moblix-keyboard
     HEADER logging.h
@@ -86,6 +101,7 @@ ecm_target_qml_sources(moblix-keyboard SOURCES
     qml/LanguagePopupDelegate.qml
     qml/DiacriticsOverlay.qml
     qml/OverlayWindow.qml
+    qml/SuggestionStrip.qml
 )
 ecm_finalize_qml_module(moblix-keyboard)
 
@@ -106,6 +122,9 @@ target_link_libraries(moblix-keyboard
     KF6::ConfigCore
     KF6::ConfigGui
     KF6::Crash
+    KF6::GuiAddons
+    onnxruntime::onnxruntime
+    Qt::Multimedia
     PkgConfig::XKBCommon
     Plasma::PlasmaQuick
     Qt::DBus
