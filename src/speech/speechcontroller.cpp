@@ -4,6 +4,7 @@
 */
 
 #include "speechcontroller.h"
+#include "numbers.h"
 #include "transducer.h"
 
 #include <QAudioDevice>
@@ -86,7 +87,7 @@ public:
         QString text;
         if (m_model && !audio.empty()) {
             RecognitionTiming timing;
-            text = tidy(QString::fromStdString(m_model->recognize(audio.data(), audio.size(), &timing)));
+            text = writeNumbers(tidy(QString::fromStdString(m_model->recognize(audio.data(), audio.size(), &timing))));
             qCDebug(Speech) << (final ? "final" : "partial") << audio.size() / double(SampleRate) << "s audio," << timing.encoderMs + timing.decoderMs
                             << "ms:" << text;
         }

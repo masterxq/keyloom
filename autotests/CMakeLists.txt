@@ -25,3 +25,9 @@ qt6_generate_wayland_protocol_server_sources(mockinputmethodcompositor
         ${WaylandProtocols_DATADIR}/unstable/input-method/input-method-unstable-v1.xml
         ${Wayland_DATADIR}/wayland.xml
 )
+
+ecm_add_test(numberstest.cpp ${CMAKE_SOURCE_DIR}/src/speech/numbers.cpp
+    TEST_NAME numberstest
+    LINK_LIBRARIES Qt::Core Qt::Test
+)
+target_include_directories(numberstest PRIVATE ${CMAKE_SOURCE_DIR}/src)

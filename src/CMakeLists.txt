@@ -52,6 +52,8 @@ target_sources(moblix-keyboard PRIVATE
     prediction/predictor.h
     speech/melfeatures.cpp
     speech/melfeatures.h
+    speech/numbers.cpp
+    speech/numbers.h
     speech/transducer.cpp
     speech/transducer.h
     speech/speechcontroller.cpp
