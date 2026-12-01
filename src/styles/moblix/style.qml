@@ -79,8 +79,9 @@ KeyboardStyle {
         return 700;
     }
 
-    // The width should never be > 6 times height
-    readonly property real maxWidthToHeightRatio: 6
+    // The width should never be > 6 times the height plasma-keyboard gives the keys; the lower keys keep
+    // the width they have there
+    readonly property real maxWidthToHeightRatio: 6 * PlasmaKeyboard.BreezeConstants.panelHeight / targetKeyboardHeight
 
     keyboardRelativeLeftMargin: {
         if (keyboardDesignWidth > keyboardDesignHeight * maxWidthToHeightRatio) {
