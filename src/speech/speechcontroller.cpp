@@ -213,7 +213,9 @@ void SpeechController::start()
         setState(Listening);
     } else {
         setState(Loading);
-        const int threads = std::clamp(QThread::idealThreadCount() / 2, 2, 4);
+        // With two big and several little cores the encoder is fastest on two threads;
+        // more threads put work on the little cores, which then hold the big ones up.
+        const int threads = std::min(QThread::idealThreadCount(), 2);
         QMetaObject::invokeMethod(
             m_worker,
             [this, dir, threads] {
