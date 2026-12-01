@@ -5,11 +5,11 @@
     SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 */
 
-#include "config-plasma-keyboard.h"
+#include "config-moblix-keyboard.h"
 #include "inputpanelintegration.h"
 #include "layoutpathhelper.h"
 #include "logging.h"
-#include "plasmakeyboardsettings.h"
+#include "moblixkeyboardsettings.h"
 #include <plasma_keyboard_version.h>
 
 #include <KAboutData>
@@ -41,18 +41,18 @@ int main(int argc, char **argv)
 
     QGuiApplication application(argc, argv);
 
-    KLocalizedString::setApplicationDomain("plasma-keyboard");
+    KLocalizedString::setApplicationDomain("moblix-keyboard");
 
-    KAboutData aboutData(QStringLiteral("plasma-keyboard"),
-                         i18n("Plasma Keyboard"),
+    KAboutData aboutData(QStringLiteral("moblix-keyboard"),
+                         i18n("Moblix Keyboard"),
                          QStringLiteral(PLASMA_KEYBOARD_VERSION_STRING),
-                         i18n("An on-screen keyboard for Plasma"),
+                         i18n("An on-screen keyboard for Plasma Mobile with word prediction and speech input"),
                          KAboutLicense::GPL,
                          i18n("Copyright 2024, Aleix Pol Gonzalez"));
 
     aboutData.addAuthor(i18n("Aleix Pol Gonzalez"), i18n("Author"), QStringLiteral("aleixpol@kde.org"));
     aboutData.setOrganizationDomain("kde.org");
-    aboutData.setDesktopFileName(QStringLiteral("org.kde.plasma.keyboard"));
+    aboutData.setDesktopFileName(QStringLiteral("org.codeberg.moblix.keyboard"));
     application.setWindowIcon(QIcon::fromTheme(QStringLiteral("input-keyboard-virtual")));
     aboutData.setProgramLogo(application.windowIcon());
 
@@ -96,14 +96,14 @@ int main(int argc, char **argv)
 
         if (!initSuccessful) {
             qCCritical(PlasmaKeyboard)
-                << "Cannot run plasma-keyboard standalone. You can enable it in Plasma's System Settings app, on the “Virtual Keyboard” page.";
+                << "Cannot run moblix-keyboard standalone. You can enable it in Plasma's System Settings app, on the “Virtual Keyboard” page.";
             exit(1);
         }
 
         window->requestActivate();
         window->setVisible(true);
     });
-    view.load(QUrl(QStringLiteral("qrc:/qt/qml/org/kde/plasma/keyboard/main.qml")));
+    view.load(QUrl(QStringLiteral("qrc:/qt/qml/org/codeberg/moblix/keyboard/main.qml")));
 
 #ifdef Q_OS_UNIX
     /**

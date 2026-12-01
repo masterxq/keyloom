@@ -8,7 +8,7 @@
 
 #include "diacriticsdataloader.h"
 #include "logging.h"
-#include "plasmakeyboardsettings.h"
+#include "moblixkeyboardsettings.h"
 
 #include <KLocalizedString>
 

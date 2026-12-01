@@ -536,7 +536,7 @@ private Q_SLOTS:
         }
 
         {
-            KConfig cfg(QStringLiteral("plasmakeyboardrc"));
+            KConfig cfg(QStringLiteral("moblixkeyboardrc"));
             KConfigGroup grp(&cfg, QStringLiteral("General"));
             grp.writeEntry(QStringLiteral("enabledLocales"), QStringLiteral("it_IT"));
             grp.writeEntry(QStringLiteral("keyboardNavigationEnabled"), true);

@@ -40,9 +40,9 @@ void InputPanelWindow::setInteractiveRegion(QRect interactiveRegion)
 void InputPanelWindow::showSettings()
 {
     if (KSandbox::isInside()) {
-        QProcess::startDetached(QStringLiteral("kcmshell6"), {QStringLiteral("kcm_plasmakeyboard")});
+        QProcess::startDetached(QStringLiteral("kcmshell6"), {QStringLiteral("kcm_moblixkeyboard")});
     } else {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("systemsettings:kcm_plasmakeyboard")));
+        QDesktopServices::openUrl(QUrl(QStringLiteral("systemsettings:kcm_moblixkeyboard")));
     }
 }
 

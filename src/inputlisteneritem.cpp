@@ -9,7 +9,7 @@
 #include "inputlisteneritem.h"
 #include "inputmethod_p.h"
 #include "logging.h"
-#include "plasmakeyboardsettings.h"
+#include "moblixkeyboardsettings.h"
 
 #include "overlay/longpresstrigger.h"
 #include "overlay/overlaycontroller.h"

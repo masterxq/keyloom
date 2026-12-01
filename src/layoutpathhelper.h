@@ -12,7 +12,7 @@
 
 /**
  * Initializes the QT_VIRTUALKEYBOARD_LAYOUT_PATH environment variable to point to our own keyboard layouts
- * provided in this repository, unless the PLASMA_KEYBOARD_USE_QT_LAYOUTS environment variable is set to "1" or "true".
+ * provided in this repository, unless the MOBLIX_KEYBOARD_USE_QT_LAYOUTS environment variable is set to "1" or "true".
  *
  * This allows us to provide our own custom layouts and override Qt's built-in ones, while still giving users
  * the option to use the default Qt layouts if they prefer.
@@ -21,8 +21,8 @@
  */
 inline void initLayoutsPath()
 {
-    // PLASMA_KEYBOARD_USE_QT_LAYOUTS - whether to use Qt's builtin keyboard layouts rather than our own.
-    const bool useQtLayouts = qEnvironmentVariableIntValue("PLASMA_KEYBOARD_USE_QT_LAYOUTS") != 0;
+    // MOBLIX_KEYBOARD_USE_QT_LAYOUTS - whether to use Qt's builtin keyboard layouts rather than our own.
+    const bool useQtLayouts = qEnvironmentVariableIntValue("MOBLIX_KEYBOARD_USE_QT_LAYOUTS") != 0;
 
     if (!useQtLayouts) {
         // Set QT_VIRTUALKEYBOARD_LAYOUT_PATH to our own keyboard layouts provided in this repository.
@@ -30,7 +30,7 @@ inline void initLayoutsPath()
         // Loop over all "/usr/share" paths and check if layouts folder exists
         const QStringList locations = QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation);
         for (const QString &basePath : locations) {
-            QString layoutsDir = basePath + QStringLiteral("/plasma/keyboard/layouts");
+            QString layoutsDir = basePath + QStringLiteral("/moblix-keyboard/layouts");
 
             // Check if path exists
             if (QDir(layoutsDir).exists()) {

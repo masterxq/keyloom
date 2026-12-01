@@ -5,12 +5,12 @@ cmake_minimum_required(VERSION 3.16)
 
 set(PROJECT_VERSION "6.8.3")
 
-project(plasma-keyboard VERSION ${PROJECT_VERSION})
+project(moblix-keyboard VERSION ${PROJECT_VERSION})
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(PROJECT_DEP_VERSION "6.8.0")
+set(PROJECT_DEP_VERSION "6.7.4")
 set(QT_MIN_VERSION "6.11.0")
 set(KF6_MIN_VERSION "6.30.0")
 

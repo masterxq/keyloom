@@ -12,8 +12,8 @@ import QtQuick.Effects
 
 import org.kde.kirigami as Kirigami
 
-import org.kde.plasma.keyboard
-import org.kde.plasma.keyboard.lib as PlasmaKeyboard
+import org.codeberg.moblix.keyboard
+import org.codeberg.moblix.keyboard.lib as PlasmaKeyboard
 
 KeyboardStyle {
     id: currentStyle

@@ -4,48 +4,9 @@
   SPDX-FileCopyrightText: 2025 Aleix Pol Gonzalez <aleixpol@kde.org>
  -->
 <component type="inputmethod">
-  <id>org.kde.plasma.keyboard</id>
-  <name>Plasma Keyboard</name>
-  <name xml:lang="ar">لوحة المفاتيح بلازما</name>
-  <name xml:lang="bg">Клавиатура на Plasma</name>
-  <name xml:lang="ca">Teclat del Plasma</name>
-  <name xml:lang="ca-valencia">Teclat de Plasma</name>
-  <name xml:lang="cs">Klávesnice Plasma</name>
-  <name xml:lang="de">Plasma-Tastatur</name>
-  <name xml:lang="es">Teclado de Plasma</name>
-  <name xml:lang="eu">Plasma Teklatua</name>
-  <name xml:lang="fi">Plasma-näppäimistö</name>
-  <name xml:lang="fr">Plasma Keyboard</name>
-  <name xml:lang="he">מקלדת פלזמה</name>
-  <name xml:lang="hu">Plasma Billentyűzet</name>
-  <name xml:lang="ia">Claviero de Plasma</name>
-  <name xml:lang="is">Plasma-lyklaborð</name>
-  <name xml:lang="it">Plasma Keyboard</name>
-  <name xml:lang="ja">Plasma キーボード</name>
-  <name xml:lang="ka">Plasma Keyboard</name>
-  <name xml:lang="ko">Plasma 키보드</name>
-  <name xml:lang="lt">Plasma klaviatūra</name>
-  <name xml:lang="lv">„Plasma“ tastatūra</name>
-  <name xml:lang="nb">Plasma-tastatur</name>
-  <name xml:lang="nl">Plasma-toetsenbord</name>
-  <name xml:lang="nn">Plasma-tastatur</name>
-  <name xml:lang="pl">Klawiatura Plazmy</name>
-  <name xml:lang="pt-BR">Teclado do Plasma</name>
-  <name xml:lang="ro">Tastatură Plasma</name>
-  <name xml:lang="ru">Клавиатура Plasma</name>
-  <name xml:lang="sk">Klávesnica Plasma</name>
-  <name xml:lang="sl">Plasma Keyboard</name>
-  <name xml:lang="sr">плазма тастатура</name>
-  <name xml:lang="sr-Latn">plasma tastatura</name>
-  <name xml:lang="sr-ijekavian">плазма тастатура</name>
-  <name xml:lang="sr-ijekavianlatin">plasma tastatura</name>
-  <name xml:lang="sv">Plasma tangentbord</name>
-  <name xml:lang="ta">பிளாஸ்மா விசைப்பலகை</name>
-  <name xml:lang="tr">Plasma Klavye</name>
-  <name xml:lang="ug">Plasma ھەرپتاختا</name>
-  <name xml:lang="uk">Клавіатура Плазми</name>
-  <name xml:lang="zh-CN">Plasma 键盘</name>
-  <name xml:lang="zh-TW">Plasma 鍵盤</name>
+  <id>org.codeberg.moblix.keyboard</id>
+  <name>Moblix Keyboard</name>
+  <name xml:lang="de">Moblix-Tastatur</name>
   <summary>On-Screen Keyboard for Plasma</summary>
   <summary xml:lang="ar">لوحة المفاتيح على الشّاشة لبلازما</summary>
   <summary xml:lang="bg">Екранна клавиатура за Plasma</summary>

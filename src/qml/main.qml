@@ -9,8 +9,8 @@ import QtQuick
 import QtQuick.VirtualKeyboard
 import QtQuick.VirtualKeyboard.Settings
 
-import org.kde.plasma.keyboard
-import org.kde.plasma.keyboard.lib as PlasmaKeyboard
+import org.codeberg.moblix.keyboard
+import org.codeberg.moblix.keyboard.lib as PlasmaKeyboard
 
 import org.kde.kirigami as Kirigami
 
@@ -147,7 +147,7 @@ InputPanelWindow {
             }
 
             Component.onCompleted: {
-                VirtualKeyboardSettings.styleName = "Breeze";
+                VirtualKeyboardSettings.styleName = "Moblix";
                 inputPanel.updateLocales();
             }
         }
