@@ -6,6 +6,7 @@
 */
 
 import QtQuick
+import QtQuick.Controls as QQC2
 import QtQuick.VirtualKeyboard
 import QtQuick.VirtualKeyboard.Settings
 
@@ -30,6 +31,7 @@ InputPanelWindow {
 
             // Close language dialog
             languageDialog.close();
+            strip.infoOpen = false;
         }
     }
 
@@ -164,6 +166,40 @@ InputPanelWindow {
             Component.onCompleted: {
                 VirtualKeyboardSettings.styleName = "Moblix";
                 inputPanel.updateLocales();
+            }
+        }
+
+        // What the active language lacks, over the keys; a tap closes it
+        Rectangle {
+            visible: strip.infoOpen
+            anchors {
+                top: strip.bottom
+                left: inputPanel.left
+                right: inputPanel.right
+                bottom: inputPanel.bottom
+            }
+            color: PlasmaKeyboard.BreezeConstants.keyboardBackgroundColor
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: strip.infoOpen = false
+            }
+
+            QQC2.Label {
+                anchors.fill: parent
+                anchors.margins: Kirigami.Units.gridUnit
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                wrapMode: Text.Wrap
+                textFormat: Text.StyledText
+                color: PlasmaKeyboard.BreezeConstants.keyTextColor
+                linkColor: Kirigami.Theme.linkColor
+                // Plain text with line breaks; addresses become links
+                text: strip.missingInfo.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>").replace(/(https?:\/\/\S+)/g, "<a href=\"$1\">$1</a>")
+                onLinkActivated: (link) => {
+                    strip.infoOpen = false;
+                    Qt.openUrlExternally(link);
+                }
             }
         }
     }

@@ -73,6 +73,13 @@ public:
     /// Seconds without use after which the model is unloaded.
     void setUnloadDelay(int seconds);
 
+    /// Language of the model used by the next start() (ISO 639-1 code); a model of another language is unloaded.
+    void setLanguage(const QString &language);
+    QString language() const
+    {
+        return m_language;
+    }
+
 Q_SIGNALS:
     void stateChanged();
     void availableChanged();
@@ -100,6 +107,8 @@ private:
     QThread m_thread;
     RecognitionWorker *m_worker = nullptr;
     bool m_modelLoaded = false;
+    QString m_language = QStringLiteral("de");
+    QString m_loadedLanguage; // language of the model the worker holds
     bool m_workerBusy = false;
     QTimer m_unloadTimer;
 

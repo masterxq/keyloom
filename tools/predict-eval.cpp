@@ -7,6 +7,7 @@
 // predict-eval <model> --eval <file>    simulates typing every sentence of the file (one per line, last tab column)
 //                                       and reports next-word accuracy, keystroke savings and query time
 // predict-eval <model> --learn <file> --eval <file2>   learns file first (user counts), then evaluates file2
+// --lang <code> selects the key arrangement for corrections (default de)
 
 #include "../src/prediction/predictor.h"
 
@@ -46,10 +47,11 @@ int main(int argc, char **argv)
     QCoreApplication app(argc, argv);
     const QStringList args = app.arguments();
     if (args.size() < 3) {
-        std::fprintf(stderr, "usage: predict-eval <model> \"text\" | --eval <file> [--learn <file>]\n");
+        std::fprintf(stderr, "usage: predict-eval <model> \"text\" | --eval <file> [--learn <file>] [--lang <code>]\n");
         return 2;
     }
-    Predictor p;
+    const int langIndex = args.indexOf(QStringLiteral("--lang"));
+    Predictor p(langIndex > 0 ? args.value(langIndex + 1) : QStringLiteral("de"));
     QElapsedTimer lt;
     lt.start();
     if (!p.loadBaseModel(args[1])) {

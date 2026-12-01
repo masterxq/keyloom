@@ -65,12 +65,13 @@ class RecognitionWorker : public QObject
 {
     Q_OBJECT
 public:
-    void load(const QString &dir, int threads)
+    void load(const QString &dir, const QString &language, int threads)
     {
         if (m_model) {
             Q_EMIT loaded(true, QString());
             return;
         }
+        m_language = language;
         auto model = std::make_unique<TransducerModel>();
         std::string error;
         if (!model->load(QFile::encodeName(dir).toStdString(), threads, &error)) {
@@ -96,7 +97,11 @@ public:
         QString text;
         if (m_model && !audio.empty()) {
             RecognitionTiming timing;
-            text = writeNumbers(tidy(QString::fromStdString(m_model->recognize(audio.data(), audio.size(), &timing))));
+            text = tidy(QString::fromStdString(m_model->recognize(audio.data(), audio.size(), &timing)));
+            if (m_language == QLatin1String("de")) {
+                // The German model writes numbers as words
+                text = writeNumbers(text);
+            }
             qCDebug(Speech) << (final ? "final" : "partial") << audio.size() / double(SampleRate) << "s audio," << timing.encoderMs + timing.decoderMs
                             << "ms:" << text;
         }
@@ -109,6 +114,7 @@ Q_SIGNALS:
 
 private:
     std::unique_ptr<TransducerModel> m_model;
+    QString m_language;
 };
 
 SpeechController::SpeechController(QObject *parent)
@@ -144,9 +150,24 @@ void SpeechController::setUnloadDelay(int seconds)
     m_unloadTimer.setInterval(seconds * 1000);
 }
 
+void SpeechController::setLanguage(const QString &language)
+{
+    if (m_language == language) {
+        return;
+    }
+    if (m_state == Listening || m_state == Loading || m_state == Finishing) {
+        cancel();
+    }
+    const bool before = available();
+    m_language = language;
+    if (before != available()) {
+        Q_EMIT availableChanged();
+    }
+}
+
 QString SpeechController::modelDirectory() const
 {
-    const QString rel = QStringLiteral("moblix-keyboard/speech/de");
+    const QString rel = QStringLiteral("moblix-keyboard/speech/") + m_language;
     const QString dir = QStandardPaths::locate(QStandardPaths::GenericDataLocation, rel, QStandardPaths::LocateDirectory);
     return dir;
 }
@@ -218,17 +239,22 @@ void SpeechController::start()
     }
     connect(m_device, &QIODevice::readyRead, this, &SpeechController::onAudio);
 
+    if (m_modelLoaded && m_loadedLanguage != m_language) {
+        QMetaObject::invokeMethod(m_worker, &RecognitionWorker::unload, Qt::QueuedConnection);
+        m_modelLoaded = false;
+    }
     if (m_modelLoaded) {
         setState(Listening);
     } else {
         setState(Loading);
+        m_loadedLanguage = m_language;
         // With two big and several little cores the encoder is fastest on two threads;
         // more threads put work on the little cores, which then hold the big ones up.
         const int threads = std::min(QThread::idealThreadCount(), 2);
         QMetaObject::invokeMethod(
             m_worker,
-            [this, dir, threads] {
-                m_worker->load(dir, threads);
+            [this, dir, language = m_language, threads] {
+                m_worker->load(dir, language, threads);
             },
             Qt::QueuedConnection);
     }

@@ -44,7 +44,13 @@ TextContext parseContext(const QString &textBeforeCursor);
 class Predictor
 {
 public:
-    Predictor();
+    /// @p language selects the key arrangement and the letter variants used for corrections ("de", "en", ...)
+    explicit Predictor(const QString &language = QStringLiteral("de"));
+
+    QString language() const
+    {
+        return m_language;
+    }
 
     bool loadBaseModel(const QString &path);
     bool hasBaseModel() const
@@ -98,7 +104,10 @@ private:
     qint64 m_uniTotal = 0;
     bool m_dirty = false;
 
+    QString m_language;
     QHash<QChar, QString> m_neighbours;
+    QString m_letters; // letters tried for a missed key
+    bool m_umlauts = false; // German umlauts and sharp s
 
     // Learned words with at least MinUserCount uses, sorted by lower-case form; rebuilt after changes
     void ensureUserIndex() const;

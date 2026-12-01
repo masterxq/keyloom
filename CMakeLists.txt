@@ -34,6 +34,7 @@ include(KDEGitCommitHooks)
 
 option(PLASMA_KEYBOARD_SOUNDS_ENABLED "Whether to enable sound effect support, requires GPLv3 compliance" ON)
 option(PLASMA_KEYBOARD_VIBRATION_ENABLED "Whether to enable haptic feedback via vibrations, requires GPLv3 compliance" ON)
+set(MOBLIX_KEYBOARD_ISSUES_URL "" CACHE STRING "Where users ask for languages the keyboard has no models for (shown in the keyboard)")
 
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
     Multimedia

@@ -10,6 +10,7 @@
 #include <QTimer>
 #include <qqmlintegration.h>
 
+#include <map>
 #include <memory>
 
 #include "prediction/predictor.h"
@@ -36,6 +37,8 @@ class KeyboardAssist : public QObject
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
     Q_PROPERTY(bool speechAvailable READ speechAvailable NOTIFY speechAvailableChanged)
     Q_PROPERTY(speech::SpeechController *speech READ speech CONSTANT)
+    /// What the active language lacks (model packages not installed, language not supported); empty when complete
+    Q_PROPERTY(QString missingInfo READ missingInfo NOTIFY missingInfoChanged)
 
 public:
     explicit KeyboardAssist(InputPlugin *input, QObject *parent = nullptr);
@@ -56,6 +59,10 @@ public:
     speech::SpeechController *speech() const
     {
         return m_speech.get();
+    }
+    QString missingInfo() const
+    {
+        return m_missingInfo;
     }
 
     Q_INVOKABLE void acceptSuggestion(int index);
@@ -78,8 +85,12 @@ Q_SIGNALS:
     void canPasteChanged();
     void selectionChanged();
     void speechAvailableChanged();
+    void missingInfoChanged();
 
 private:
+    /// Picks the models of the language of the active layout; loads a prediction model installed since the last call.
+    void updateLanguage();
+    void updateMissingInfo();
     QString textBeforeCursor() const;
     QString textAfterCursor() const;
     bool learningAllowed() const;
@@ -93,12 +104,15 @@ private:
     void deleteSelection();
 
     InputPlugin *m_input;
-    prediction::Predictor m_predictor;
+    std::map<QString, std::unique_ptr<prediction::Predictor>> m_predictors; // loaded models by language
+    prediction::Predictor *m_predictor = nullptr; // model of the active language, if installed
     std::unique_ptr<speech::SpeechController> m_speech;
     QStringList m_suggestions;
     int m_best = -1;
     QString m_localText; // typed since the context started, used without surrounding text
     QString m_locale;
+    QString m_language;
+    QString m_missingInfo;
     QTimer m_updateTimer;
     QTimer m_saveTimer;
     bool m_preeditActive = false;

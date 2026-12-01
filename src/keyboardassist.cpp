@@ -4,12 +4,15 @@
 */
 
 #include "keyboardassist.h"
+#include "config-moblix-keyboard.h"
 #include "inputplugin.h"
 #include "logging.h"
 #include "moblixkeyboardsettings.h"
 
+#include <KLocalizedString>
 #include <KSystemClipboard>
 
+#include <QLocale>
 #include <QMimeData>
 #include <QStandardPaths>
 
@@ -19,6 +22,19 @@ bool isSeparator(QChar c)
 {
     return c.isSpace() || c.isPunct();
 }
+
+// Languages with model packages (moblix-keyboard-prediction-<code>, moblix-keyboard-speech-<code>)
+const QStringList ModelLanguages = {QStringLiteral("de"), QStringLiteral("en")};
+
+QString languageName(const QString &code)
+{
+    QString name = QLocale(code).nativeLanguageName();
+    if (name.isEmpty()) {
+        return code;
+    }
+    name[0] = name[0].toUpper();
+    return name;
+}
 } // namespace
 
 KeyboardAssist::KeyboardAssist(InputPlugin *input, QObject *parent)
@@ -26,23 +42,21 @@ KeyboardAssist::KeyboardAssist(InputPlugin *input, QObject *parent)
     , m_input(input)
     , m_speech(std::make_unique<speech::SpeechController>())
 {
-    const QString lm = QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("moblix-keyboard/prediction/de.lm"));
-    if (lm.isEmpty() || !m_predictor.loadBaseModel(lm)) {
-        qCWarning(PlasmaKeyboard) << "no word prediction model found" << lm;
-    }
-    m_predictor.setUserFile(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/learned-de.tsv"));
-
     m_updateTimer.setSingleShot(true);
     m_updateTimer.setInterval(10);
     connect(&m_updateTimer, &QTimer::timeout, this, &KeyboardAssist::updateSuggestions);
 
     m_saveTimer.setInterval(5 * 60 * 1000);
     connect(&m_saveTimer, &QTimer::timeout, this, [this] {
-        m_predictor.saveUserData();
+        for (const auto &p : m_predictors) {
+            p.second->saveUserData();
+        }
     });
     m_saveTimer.start();
 
     connect(m_input, &InputPlugin::contextChanged, this, [this] {
+        // Model packages may have been installed or removed meanwhile
+        updateLanguage();
         m_localText.clear();
         if (m_speech->state() != speech::SpeechController::Idle && !m_input->hasContext()) {
             m_speech->cancel();
@@ -77,28 +91,108 @@ KeyboardAssist::KeyboardAssist(InputPlugin *input, QObject *parent)
         m_preeditActive = !text.isEmpty();
     });
     connect(m_speech.get(), &speech::SpeechController::finalResult, this, &KeyboardAssist::commitSpeech);
+
+    updateLanguage();
 }
 
 KeyboardAssist::~KeyboardAssist()
 {
-    m_predictor.saveUserData();
+    for (const auto &p : m_predictors) {
+        p.second->saveUserData();
+    }
 }
 
 void KeyboardAssist::setLocale(const QString &locale)
 {
     if (m_locale != locale) {
         m_locale = locale;
+        updateLanguage();
+        scheduleUpdate();
+    }
+}
+
+void KeyboardAssist::updateLanguage()
+{
+    QString language = QLocale(m_locale.isEmpty() ? QLocale::system().name() : m_locale).name().section(QLatin1Char('_'), 0, 0);
+    if (language.isEmpty() || language == QLatin1String("C")) {
+        language = QStringLiteral("en");
+    }
+    const bool changed = language != m_language;
+    if (changed && m_predictor) {
+        m_predictor->saveUserData();
+    }
+    m_language = language;
+
+    prediction::Predictor *predictor = nullptr;
+    if (auto it = m_predictors.find(language); it != m_predictors.end()) {
+        predictor = it->second.get();
+    } else {
+        const QString lm = QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("moblix-keyboard/prediction/%1.lm").arg(language));
+        if (!lm.isEmpty()) {
+            auto p = std::make_unique<prediction::Predictor>(language);
+            if (p->loadBaseModel(lm)) {
+                p->setUserFile(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/learned-%1.tsv").arg(language));
+                predictor = p.get();
+                m_predictors[language] = std::move(p);
+            } else {
+                qCWarning(PlasmaKeyboard) << "cannot load the word prediction model" << lm;
+            }
+        }
+    }
+    const bool predictorChanged = predictor != m_predictor;
+    m_predictor = predictor;
+
+    if (changed && m_speech->state() != speech::SpeechController::Idle && m_speech->state() != speech::SpeechController::Error) {
+        m_speech->cancel();
+    }
+    const bool speechBefore = speechAvailable();
+    m_speech->setLanguage(language);
+    if (changed || predictorChanged) {
         Q_EMIT predictionActiveChanged();
         scheduleUpdate();
+    }
+    if (speechBefore != speechAvailable()) {
+        Q_EMIT speechAvailableChanged();
+    }
+    updateMissingInfo();
+}
+
+void KeyboardAssist::updateMissingInfo()
+{
+    QString info;
+    const QString name = languageName(m_language);
+    if (!ModelLanguages.contains(m_language)) {
+        info = i18nc("@info %1 language name",
+                     "%1: the keyboard has no word suggestions and no dictation for this language yet. You can ask for them in a ticket on GitHub.",
+                     name);
+        if (!QStringLiteral(MOBLIX_KEYBOARD_ISSUES_URL).isEmpty()) {
+            info += QLatin1Char('\n') + QStringLiteral(MOBLIX_KEYBOARD_ISSUES_URL);
+        }
+    } else {
+        QStringList lines;
+        if (!m_predictor) {
+            lines << i18nc("@info %1 language name, %2 package name",
+                           "%1: word suggestions need the package %2.",
+                           name,
+                           QStringLiteral("moblix-keyboard-prediction-") + m_language);
+        }
+        if (!m_speech->available()) {
+            lines << i18nc("@info %1 language name, %2 package name",
+                           "%1: dictation needs the package %2.",
+                           name,
+                           QStringLiteral("moblix-keyboard-speech-") + m_language);
+        }
+        info = lines.join(QLatin1Char('\n'));
+    }
+    if (info != m_missingInfo) {
+        m_missingInfo = info;
+        Q_EMIT missingInfoChanged();
     }
 }
 
 bool KeyboardAssist::predictionActive() const
 {
-    if (!m_input->hasContext() || !m_predictor.hasBaseModel()) {
-        return false;
-    }
-    if (!m_locale.isEmpty() && !m_locale.startsWith(QLatin1String("de"))) {
+    if (!m_input->hasContext() || !m_predictor) {
         return false;
     }
     if (secretField()) {
@@ -170,7 +264,7 @@ void KeyboardAssist::updateSuggestions()
 {
     QStringList list;
     if (predictionActive() && !hasSelection() && !m_preeditActive) {
-        const auto sugg = m_predictor.suggest(textBeforeCursor(), 3, PlasmaKeyboardSettings::self()->autoCapitalizationEnabled());
+        const auto sugg = m_predictor->suggest(textBeforeCursor(), 3, PlasmaKeyboardSettings::self()->autoCapitalizationEnabled());
         for (const auto &s : sugg) {
             list << s.text;
         }
@@ -210,7 +304,7 @@ void KeyboardAssist::acceptSuggestion(int index)
         m_localText = newBefore;
     }
     if (learningAllowed()) {
-        m_predictor.learn(newBefore);
+        m_predictor->learn(newBefore);
     }
     scheduleUpdate();
 }
@@ -223,7 +317,7 @@ void KeyboardAssist::aboutToCommit(const QString &text)
     const QString before = textBeforeCursor();
     // A separator after a word completes it
     if (learningAllowed() && isSeparator(text[0]) && !before.isEmpty() && before.back().isLetterOrNumber()) {
-        m_predictor.learn(before + text);
+        m_predictor->learn(before + text);
     }
     m_localText += text;
     if (m_localText.size() > 400) {
@@ -244,7 +338,9 @@ void KeyboardAssist::panelHidden()
     if (m_speech->state() == speech::SpeechController::Listening || m_speech->state() == speech::SpeechController::Loading) {
         m_speech->stop();
     }
-    m_predictor.saveUserData();
+    if (m_predictor) {
+        m_predictor->saveUserData();
+    }
 }
 
 void KeyboardAssist::paste()
@@ -349,7 +445,7 @@ void KeyboardAssist::learnText(const QString &before, const QString &text)
         acc += text[i];
         const bool wordEnd = text[i].isLetterOrNumber() && (i + 1 == text.size() || isSeparator(text[i + 1]));
         if (wordEnd) {
-            m_predictor.learn(acc + QLatin1Char(' '));
+            m_predictor->learn(acc + QLatin1Char(' '));
         }
     }
 }

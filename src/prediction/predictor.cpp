@@ -88,7 +88,8 @@ TextContext parseContext(const QString &text)
         const QChar c = text[start - 1];
         if (isWordChar(c)) {
             --start;
-        } else if (isJoiner(c) && start - 2 >= 0 && isWordChar(text[start - 2]) && start < end) {
+        } else if (isJoiner(c) && start - 2 >= 0 && isWordChar(text[start - 2])) {
+            // inside a word ("don't", "e-mail") or typed right after it ("don'", "e-")
             --start;
         } else {
             break;
@@ -132,10 +133,19 @@ TextContext parseContext(const QString &text)
     return ctx;
 }
 
-Predictor::Predictor()
+Predictor::Predictor(const QString &language)
+    : m_language(language)
 {
-    // German QWERTZ rows; neighbours are the keys left, right and the overlapping keys of the rows above and below
-    const QStringList rows = {QStringLiteral("qwertzuiopü"), QStringLiteral("asdfghjklöä"), QStringLiteral("yxcvbnm")};
+    // Letter rows of the layout; neighbours are the keys left, right and the overlapping keys of the rows above and below
+    QStringList rows;
+    if (language == QLatin1String("de")) {
+        rows = {QStringLiteral("qwertzuiopü"), QStringLiteral("asdfghjklöä"), QStringLiteral("yxcvbnm")};
+        m_letters = QStringLiteral("abcdefghijklmnopqrstuvwxyzäöüß");
+        m_umlauts = true;
+    } else {
+        rows = {QStringLiteral("qwertyuiop"), QStringLiteral("asdfghjkl"), QStringLiteral("zxcvbnm")};
+        m_letters = QStringLiteral("abcdefghijklmnopqrstuvwxyz");
+    }
     const double rowOffset[] = {0.0, 0.25, 0.75};
     for (int r = 0; r < rows.size(); ++r) {
         for (int c = 0; c < rows[r].size(); ++c) {
@@ -397,12 +407,12 @@ void Predictor::collectFuzzy(const QString &p, QHash<int, Scored> &base, QHash<Q
             addPrefix(q, CostNeighbour, true, base, user);
         }
         // Umlaut typed as plain vowel and vice versa, ss for sharp s
-        if (umlaut.contains(c)) {
+        if (m_umlauts && umlaut.contains(c)) {
             QString q = p;
             q[i] = umlaut.value(c);
             addPrefix(q, CostUmlaut, true, base, user);
         }
-        if (c == QLatin1Char('s') && i + 1 < n && p[i + 1] == QLatin1Char('s')) {
+        if (m_umlauts && c == QLatin1Char('s') && i + 1 < n && p[i + 1] == QLatin1Char('s')) {
             addPrefix(p.left(i) + QChar(0xdf) + p.mid(i + 2), CostUmlaut, true, base, user);
         }
         // An extra key was hit
@@ -418,9 +428,8 @@ void Predictor::collectFuzzy(const QString &p, QHash<int, Scored> &base, QHash<Q
     }
     // A key was missed (not at the end: that is a completion)
     if (n >= 3) {
-        static const QString letters = QStringLiteral("abcdefghijklmnopqrstuvwxyzäöüß");
         for (int i = 1; i < n; ++i) {
-            for (const QChar l : letters) {
+            for (const QChar l : std::as_const(m_letters)) {
                 addPrefix(p.left(i) + l + p.mid(i), CostInsertion, true, base, user);
             }
         }

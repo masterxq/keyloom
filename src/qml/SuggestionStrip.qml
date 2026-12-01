@@ -15,6 +15,7 @@ import org.codeberg.moblix.keyboard.lib as PlasmaKeyboard
 
 // Strip above the keys: clipboard actions on the left, three word suggestions (best in the middle),
 // dictation on the right. While dictating, the suggestions give way to the state of the recogniser.
+// An info button appears when the active language lacks a model; it opens infoOpen.
 Item {
     id: strip
 
@@ -27,6 +28,15 @@ Item {
     readonly property var suggestions: assist ? assist.suggestions : []
     // Display order: second best, best, third best
     readonly property var slots: suggestions.length >= 3 ? [1, 0, 2] : (suggestions.length === 2 ? [1, 0] : (suggestions.length === 1 ? [0] : []))
+
+    // The explanation of missing models is shown (by the panel, over the keys)
+    property bool infoOpen: false
+    readonly property string missingInfo: assist ? assist.missingInfo : ""
+    onMissingInfoChanged: {
+        if (missingInfo === "") {
+            infoOpen = false;
+        }
+    }
 
     signal feedback()
 
@@ -178,6 +188,13 @@ Item {
                     : strip.speechState === 3 ? i18nc("@info:status speech recognition", "Finishing…")
                     : i18nc("@info:status speech recognition", "Speak now")
             }
+        }
+
+        StripButton {
+            iconName: "dialog-information"
+            active: strip.infoOpen
+            visible: strip.missingInfo !== "" && !strip.dictating
+            onClicked: strip.infoOpen = !strip.infoOpen
         }
 
         StripButton {
