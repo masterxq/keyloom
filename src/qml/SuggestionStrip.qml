@@ -191,7 +191,7 @@ Item {
         }
 
         StripButton {
-            iconName: "dialog-information"
+            iconName: "help-about"
             active: strip.infoOpen
             visible: strip.missingInfo !== "" && !strip.dictating
             onClicked: strip.infoOpen = !strip.infoOpen

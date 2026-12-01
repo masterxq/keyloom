@@ -26,11 +26,11 @@ bool isSeparator(QChar c)
 // Languages with model packages (keyloom-prediction-<code>, keyloom-speech-<code>)
 const QStringList ModelLanguages = {QStringLiteral("de"), QStringLiteral("en")};
 
-QString languageName(const QString &code)
+QString languageName(const QString &locale)
 {
-    QString name = QLocale(code).nativeLanguageName();
+    QString name = QLocale(locale).nativeLanguageName();
     if (name.isEmpty()) {
-        return code;
+        return locale;
     }
     name[0] = name[0].toUpper();
     return name;
@@ -160,7 +160,8 @@ void KeyboardAssist::updateLanguage()
 void KeyboardAssist::updateMissingInfo()
 {
     QString info;
-    const QString name = languageName(m_language);
+    // Named like the layout on the space bar ("British English")
+    const QString name = languageName(m_locale.isEmpty() ? m_language : m_locale);
     if (!ModelLanguages.contains(m_language)) {
         info = i18nc("@info %1 language name",
                      "%1: the keyboard has no word suggestions and no dictation for this language yet. You can ask for them in a ticket on GitHub.",
