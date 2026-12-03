@@ -19,6 +19,7 @@ class InputPanelWindow : public QQuickWindow
     QML_ELEMENT
 
     Q_PROPERTY(QRect interactiveRegion READ interactiveRegion WRITE setInteractiveRegion NOTIFY interactiveRegionChanged)
+    Q_PROPERTY(bool fillScreen READ fillScreen WRITE setFillScreen NOTIFY fillScreenChanged)
 
 public:
     explicit InputPanelWindow(QWindow *parent = nullptr);
@@ -28,6 +29,11 @@ public:
     // This is required for some visual items (ex. popovers) to show outside of the input panel.
     QRect interactiveRegion() const;
     void setInteractiveRegion(QRect interactiveRegion);
+
+    // Whether the window has the size of its screen. The size follows the screen while the window is shown
+    // and is updated when the window is shown.
+    bool fillScreen() const;
+    void setFillScreen(bool fillScreen);
 
     Q_INVOKABLE void showSettings();
 
@@ -41,7 +47,16 @@ public:
 
 Q_SIGNALS:
     void interactiveRegionChanged();
+    void fillScreenChanged();
+
+protected:
+    void showEvent(QShowEvent *event) override;
 
 private:
+    void trackScreen();
+    void fitToScreen();
+
     QRect m_interactiveRegion;
+    bool m_fillScreen = false;
+    QMetaObject::Connection m_screenGeometryConnection;
 };

@@ -17,8 +17,7 @@ import org.kde.kirigami as Kirigami
 
 InputPanelWindow {
     id: root
-    height: Screen.height
-    width: Screen.width
+    fillScreen: true
     color: 'transparent'
 
     onVisibleChanged: {
