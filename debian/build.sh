@@ -82,7 +82,7 @@ apt-get install -y -qq --no-install-recommends build-essential dpkg-dev fakeroot
 	|| { tail -20 /tmp/apt.log; exit 1; }
 cd /b/$P-$V
 apt-get build-dep -y $BUILDDEP -P nocheck --no-install-recommends ./ >> /tmp/apt.log 2>&1 || { tail -40 /tmp/apt.log; exit 1; }
-export DEB_BUILD_OPTIONS="nocheck noautodbgsym parallel=$(nproc)"
+export DEB_BUILD_OPTIONS="nocheck noautodbgsym parallel=$(nproc)" DEB_BUILD_PROFILES=nocheck
 dpkg-buildpackage --build=$BUILD -us -uc > /b/build.log 2>&1 || { cp /b/build.log /out/failed_build.log; tail -80 /b/build.log; exit 1; }
 cd /b
 cp ./*_$V*.deb ${P}_$V.dsc ${P}_$V.tar.* ${P}_$V*.buildinfo /out/
