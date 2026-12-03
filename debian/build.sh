@@ -91,7 +91,8 @@ cp build.log /out/${P}_${V}_build.log'
 cd "$OUT"
 has() { # has <deb> <path>: the package holds the file
 	[ -f "$1" ] || fail "no $1"
-	dpkg-deb -c "$1" | grep -q " \./$2\$" || fail "$1: no /$2"
+	dpkg-deb -c "$1" > "$W/contents"
+	grep -q " \./$2\$" "$W/contents" || fail "$1: no /$2"
 }
 if [ $DATA = 1 ]; then
 	for l in de en; do
