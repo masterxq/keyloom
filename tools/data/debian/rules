@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+
+# The models are no part of the source tree: tools/data/build-data.sh downloads the inputs (pinned by SHA-256)
+# and builds them.
+override_dh_auto_build:
+	sh tools/data/build-data.sh debian/data debian/data-download
+
+override_dh_auto_install:
+
+execute_after_dh_auto_clean:
+	rm -rf debian/data debian/data-download
+
+%:
+	dh $@

@@ -1,0 +1,64 @@
+Source: keyloom
+Section: kde
+Priority: optional
+Maintainer: masterxq <masterxq@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-sequence-kf6,
+               dh-sequence-qmldeps,
+               cmake (>= 3.16~),
+               extra-cmake-modules (>= 6.26.0~),
+               gettext,
+               kwayland-dev,
+               libkf6config-dev (>= 6.26.0~),
+               libkf6coreaddons-dev (>= 6.26.0~),
+               libkf6crash-dev (>= 6.26.0~),
+               libkf6guiaddons-dev (>= 6.26.0~),
+               libkf6i18n-dev (>= 6.26.0~),
+               libkf6kcmutils-dev (>= 6.26.0~),
+               liblayershellqtinterface-dev,
+               libonnxruntime-dev,
+               libplasma-dev (>= 6.7.0~),
+               libwayland-dev (>= 1.2~),
+               pkgconf,
+               plasma-wayland-protocols,
+               qml6-module-org-kde-kirigamiaddons-formcard,
+               qml6-module-org-kde-kitemmodels,
+               qt6-base-dev (>= 6.10.0~),
+               qt6-base-dev-tools (>= 6.10.0~),
+               qt6-base-private-dev (>= 6.10.0~),
+               qt6-declarative-dev (>= 6.10.0~),
+               qt6-multimedia-dev (>= 6.10.0~),
+               qt6-virtualkeyboard-dev (>= 6.10.0~),
+               qt6-wayland-dev (>= 6.10.0~),
+               qt6-wayland-private-dev (>= 6.10.0~),
+               wayland-protocols (>= 1.19~),
+               xauth <!nocheck>,
+               xvfb <!nocheck>,
+Standards-Version: 4.7.4
+Rules-Requires-Root: no
+Homepage: https://github.com/masterxq/keyloom
+Vcs-Browser: https://github.com/masterxq/keyloom
+Vcs-Git: https://github.com/masterxq/keyloom.git
+
+Package: keyloom
+Architecture: any
+Depends: qt6-virtualkeyboard-plugin,
+         ${misc:Depends},
+         ${qml6:Depends},
+         ${shlibs:Depends},
+Recommends: keyloom-prediction-de,
+            keyloom-speech-de,
+            systemsettings,
+Suggests: keyloom-prediction-en,
+          keyloom-speech-en,
+          qml6-module-org-kde-bigscreen,
+Description: On-screen keyboard for Plasma with suggestions and dictation
+ Keyloom is a copy of plasma-keyboard, the virtual keyboard of Plasma
+ based on Qt Virtual Keyboard, that adds a suggestion strip above the
+ keys: word predictions that take the preceding words into account and
+ learn from what is typed, cut, copy and paste, and offline dictation.
+ Suggestions and dictation follow the language of the active layout; the
+ models of each language are in separate packages. Keys and strip
+ together cover no more of the screen than plasma-keyboard.
+ It installs next to plasma-keyboard and is chosen as input method in the
+ virtual keyboard settings.

@@ -1,0 +1,13 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: stt_en_fastconformer_hybrid_large_pc
+Source: https://huggingface.co/nvidia/stt_en_fastconformer_hybrid_large_pc
+Comment: Transducer decoder of the model, exported to ONNX with int8 weights by the sherpa-onnx project
+ (https://github.com/k2-fsa/sherpa-onnx, release asr-models); tools/data/build-data.sh of the source package
+ downloads it and checks its SHA-256. The files are unchanged.
+
+Files: usr/share/keyloom/speech/en/*
+Copyright: NVIDIA Corporation
+License: CC-BY-4.0
+ Licensed under Creative Commons Attribution 4.0 International:
+ https://creativecommons.org/licenses/by/4.0/
+ On Debian systems the full text is in /usr/share/common-licenses/CC-BY-4.0.

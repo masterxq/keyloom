@@ -1,0 +1,7 @@
+keyloom (6.8.3) unstable; urgency=medium
+
+  * Packaging in the source tree, derived from the Debian package
+    plasma-keyboard 6.7.4-3. The models are built by the separate source
+    package keyloom-data (tools/data/debian).
+
+ -- masterxq <masterxq@users.noreply.github.com>  Thu, 03 Dec 2026 02:00:00 +0100

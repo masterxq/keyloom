@@ -1,0 +1,3 @@
+keyloom: no-manual-page [usr/bin/keyloom]
+# systemsettings executable required for the KCM is provided by the Recommends: systemsettings dependency
+keyloom: desktop-command-not-in-package systemsettings [usr/share/applications/kcm_keyloom.desktop]

@@ -1,0 +1,8 @@
+-rootPath
+    ${QMLDEPS_AUTODETECT_MODULES}
+-qmlFiles
+    ${QMLDEPS_AUTODETECT_FILES}
+    kcm/**/*.qml
+    src/**/*.qml
+-qrcFiles
+    src/soundresources.qrc

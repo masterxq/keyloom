@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 masterxq
+# SPDX-License-Identifier: GPL-2.0-or-later
+# The model packages keyloom-prediction-<lang> and keyloom-speech-<lang>
+# (source package keyloom-data), built by debian/build.sh --data when a push
+# to main changes their inputs (tools/data, tools/lm) and on request (Actions,
+# "Run workflow"). Their version follows the last commit that changed these
+# inputs: a build on request without such a change rebuilds the same version,
+# which the registry already has. A build of main is published to the APT
+# registry codeberg.org/moblix (suite testing) by the reusable workflow of
+# masterxq/pocket-debs, which also removes the previous version there. Needs
+# the secret CODEBERG_TOKEN.
+name: data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/data/**'
+      - 'tools/lm/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deb:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: build
+        run: |
+          debian/build.sh --data "$RUNNER_TEMP/deb"
+          cat "$RUNNER_TEMP/deb/VERSION" >> "$GITHUB_OUTPUT"
+          { echo '```'; cat "$RUNNER_TEMP/deb/SHA256SUMS"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.build.outputs.name }}
+          path: ${{ runner.temp }}/deb/
+          if-no-files-found: error
+
+  registry:
+    needs: deb
+    if: ${{ github.ref == 'refs/heads/main' }}
+    uses: masterxq/pocket-debs/.github/workflows/registry.yml@main
+    with:
+      artefakte: 'keyloom-data_*'
+    secrets:
+      CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}

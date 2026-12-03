@@ -1,0 +1,2 @@
+debian/data/prediction/en.lm usr/share/keyloom/prediction/
+debian/data/prediction/SOURCES.en usr/share/keyloom/prediction/

@@ -1,0 +1,20 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: keyloom English word prediction model
+Comment: usr/share/keyloom/prediction/en.lm is a word trigram model that tools/data/build-data.sh of the
+ source package builds from the sentence collections below (origins and checksums in that script, list in
+ usr/share/keyloom/prediction/SOURCES.en). It holds word forms with counts and probabilities, no sentences.
+
+Files: usr/share/keyloom/prediction/en.lm
+       usr/share/keyloom/prediction/SOURCES.en
+Copyright: Mozilla Common Voice contributors (Common Voice sentence collection, English)
+           Tatoeba contributors (https://tatoeba.org), sentences as released by OPUS (https://opus.nlpl.eu)
+License: CC0-1.0 and CC-BY-2.0-FR
+
+License: CC0-1.0
+ The Common Voice sentence collection is dedicated to the public domain under CC0 1.0 Universal:
+ https://creativecommons.org/publicdomain/zero/1.0/
+ On Debian systems the full text is in /usr/share/common-licenses/CC0-1.0.
+
+License: CC-BY-2.0-FR
+ The Tatoeba sentences are licensed under Creative Commons Attribution 2.0 France:
+ https://creativecommons.org/licenses/by/2.0/fr/

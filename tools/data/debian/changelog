@@ -1,0 +1,6 @@
+keyloom-data (6.8.3) unstable; urgency=medium
+
+  * Models of Keyloom as a source package of their own, built from
+    tools/data/build-data.sh.
+
+ -- masterxq <masterxq@users.noreply.github.com>  Thu, 03 Dec 2026 02:00:00 +0100

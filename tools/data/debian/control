@@ -1,0 +1,52 @@
+Source: keyloom-data
+Section: kde
+Priority: optional
+Maintainer: masterxq <masterxq@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+Build-Depends-Indep: bzip2,
+                     ca-certificates,
+                     curl,
+                     python3,
+Standards-Version: 4.7.4
+Rules-Requires-Root: no
+Homepage: https://github.com/masterxq/keyloom
+Vcs-Browser: https://github.com/masterxq/keyloom
+Vcs-Git: https://github.com/masterxq/keyloom.git
+
+Package: keyloom-prediction-de
+Architecture: all
+Depends: ${misc:Depends},
+Enhances: keyloom,
+Description: German word prediction model for Keyloom
+ Word trigram model built from the Common Voice sentence collection and
+ the Tatoeba sentences, used by the Keyloom on-screen keyboard for German
+ word suggestions and corrections.
+
+Package: keyloom-speech-de
+Architecture: all
+Depends: ${misc:Depends},
+Enhances: keyloom,
+Description: German speech recognition model for Keyloom
+ The NVIDIA NeMo FastConformer transducer model
+ stt_de_fastconformer_hybrid_large_pc (int8 ONNX export), used by the
+ Keyloom on-screen keyboard for dictation on the device without network
+ access.
+
+Package: keyloom-prediction-en
+Architecture: all
+Depends: ${misc:Depends},
+Enhances: keyloom,
+Description: English word prediction model for Keyloom
+ Word trigram model built from the Common Voice sentence collection and
+ the Tatoeba sentences, used by the Keyloom on-screen keyboard for English
+ word suggestions and corrections.
+
+Package: keyloom-speech-en
+Architecture: all
+Depends: ${misc:Depends},
+Enhances: keyloom,
+Description: English speech recognition model for Keyloom
+ The NVIDIA NeMo FastConformer transducer model
+ stt_en_fastconformer_hybrid_large_pc (int8 ONNX export), used by the
+ Keyloom on-screen keyboard for dictation on the device without network
+ access.
