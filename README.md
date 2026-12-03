@@ -36,6 +36,15 @@ The models are not part of the source tree. `tools/data/build-data.sh <out> <dow
 keyboard looks for them under `keyloom/prediction` and `keyloom/speech/<lang>` in the data directories (e.g.
 `/usr/share`).
 
+## Debian packages
+
+`debian/build.sh` builds the Debian packages of the committed tree in a container: source package `keyloom`
+(`debian/`, the keyboard) and, with `--data`, source package `keyloom-data` (`tools/data/debian/`, the model packages
+`keyloom-prediction-de`, `keyloom-prediction-en`, `keyloom-speech-de`, `keyloom-speech-en`). GitHub Actions build the
+arm64 packages from main and publish them to the APT registry
+[codeberg.org/moblix](https://codeberg.org/moblix/-/packages) (suite `testing`): `keyloom` on every push, the
+model packages only when their inputs (`tools/data`, `tools/lm`) change.
+
 ## License
 
 GPL as plasma-keyboard; see the SPDX headers and `LICENSES/`. Language and speech models are separate data files
