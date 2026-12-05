@@ -42,7 +42,7 @@ keyboard looks for them under `keyloom/prediction` and `keyloom/speech/<lang>` i
 (`debian/`, the keyboard) and, with `--data`, source package `keyloom-data` (`tools/data/debian/`, the model packages
 `keyloom-prediction-de`, `keyloom-prediction-en`, `keyloom-speech-de`, `keyloom-speech-en`). GitHub Actions build the
 arm64 packages from main and publish them to the APT registry
-[codeberg.org/moblix](https://codeberg.org/moblix/-/packages) (suite `testing`): `keyloom` on every push, the
+[codeberg.org/tuxling](https://codeberg.org/tuxling/-/packages) (suite `testing`): `keyloom` on every push, the
 model packages only when their inputs (`tools/data`, `tools/lm`) change.
 
 ## License
