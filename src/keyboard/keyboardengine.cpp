@@ -159,6 +159,15 @@ void KeyboardEngine::setView(const QString &view)
 
 void KeyboardEngine::rebuild()
 {
+    // A reset of the field (also sent when the application moves the cursor) keeps the layout; an unchanged
+    // layout must not end the touches on the keys (sliding on the space bar)
+    if (m_built && m_builtLanguage == m_language && m_builtVariant == m_variant && m_builtPage == m_page) {
+        return;
+    }
+    m_built = true;
+    m_builtLanguage = m_language;
+    m_builtVariant = m_variant;
+    m_builtPage = m_page;
     m_layout = layoutFor(m_language, m_variant, m_page);
     Q_EMIT layoutChanged();
 }
@@ -203,10 +212,20 @@ QString KeyboardEngine::applyShift(const QString &text) const
 
 QString KeyboardEngine::keyText(const Key &key) const
 {
+    return keyText(key, m_layout);
+}
+
+QString KeyboardEngine::keyText(const Key &key, const Layout &layout) const
+{
     if (key.action != Action::Char) {
         return key.label;
     }
-    return m_layout.letters ? applyShift(key.text) : key.text;
+    return layout.letters ? applyShift(key.text) : key.text;
+}
+
+Layout KeyboardEngine::pageLayout(Page page) const
+{
+    return page == m_page ? m_layout : layoutFor(m_language, m_variant, page);
 }
 
 void KeyboardEngine::activate(Key key, int alternative)

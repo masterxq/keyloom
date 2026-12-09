@@ -60,6 +60,10 @@ public:
     }
     /// Text the key shows and commits in the current shift state
     QString keyText(const keyboard::Key &key) const;
+    /// Layout of @p page for the current language and field
+    keyboard::Layout pageLayout(keyboard::Page page) const;
+    /// Text of a key of @p layout in the current shift state
+    QString keyText(const keyboard::Key &key, const keyboard::Layout &layout) const;
     QString applyShift(const QString &text) const;
 
     QString language() const
@@ -106,4 +110,9 @@ private:
     bool m_autoSuppressed = false;
     QString m_language;
     QString m_view = QStringLiteral("keys");
+    // What m_layout was built for
+    bool m_built = false;
+    QString m_builtLanguage;
+    core::FieldProfile::Variant m_builtVariant = core::FieldProfile::Variant::Text;
+    keyboard::Page m_builtPage = keyboard::Page::Letters;
 };

@@ -120,7 +120,7 @@ void KeyModel::setPressed(const QList<int> &pressed)
 
 KeyArea::KeyArea(QQuickItem *parent)
     : QQuickItem(parent)
-    , m_model(new KeyModel(this))
+    , m_models{new KeyModel(this), new KeyModel(this), new KeyModel(this)}
 {
     setAcceptTouchEvents(true);
     setAcceptedMouseButtons(Qt::LeftButton);
@@ -131,7 +131,7 @@ KeyArea::KeyArea(QQuickItem *parent)
     });
     connect(&m_repeat, &QTimer::timeout, this, &KeyArea::repeat);
     connect(this, &KeyArea::pressedChanged, this, [this] {
-        m_model->setPressed(pressedKeys());
+        m_models[page()]->setPressed(pressedKeys());
     });
 }
 
@@ -183,33 +183,47 @@ void KeyArea::relayout()
 {
     m_cells.clear();
     m_keys.clear();
-    std::vector<KeyModel::Entry> entries;
+    if (!m_engine || width() <= 0 || height() <= 0) {
+        for (KeyModel *m : m_models) {
+            m->update({});
+        }
+        Q_EMIT keysChanged();
+        return;
+    }
     const QList<int> pressed = pressedKeys();
-    if (m_engine && width() > 0 && height() > 0) {
-        const Layout &l = m_engine->layout();
+    const int current = page();
+    // Every page is laid out, so that switching pages only changes which one is shown
+    for (int pg = 0; pg < int(m_models.size()); ++pg) {
+        const Layout l = m_engine->pageLayout(Page(pg));
         const double rowHeight = height() / std::max<qsizetype>(1, l.rows.size());
-        m_unit = width() / l.units;
+        const double unit = width() / l.units;
+        std::vector<KeyModel::Entry> entries;
         double y = 0;
         for (const Row &row : l.rows) {
-            double x = (l.units - row.width()) / 2 * m_unit;
+            double x = (l.units - row.width()) / 2 * unit;
             for (const Key &k : row.keys) {
-                const QRectF r(x, y, k.width * m_unit, rowHeight);
-                m_cells.push_back(r);
-                m_keys.push_back(k);
+                const QRectF r(x, y, k.width * unit, rowHeight);
                 KeyModel::Entry e;
                 e.rect = r;
                 e.action = int(k.action);
-                e.label = m_engine->keyText(k);
+                e.label = m_engine->keyText(k, l);
                 // First alternative as a hint (digits on the top row)
                 e.hint = !k.alternatives.isEmpty() && k.alternatives.first().at(0).isDigit() ? k.alternatives.first() : QString();
-                e.pressed = pressed.contains(int(entries.size()));
+                if (pg == current) {
+                    e.pressed = pressed.contains(int(entries.size()));
+                    m_cells.push_back(r);
+                    m_keys.push_back(k);
+                }
                 entries.push_back(e);
                 x += r.width();
             }
             y += rowHeight;
         }
+        if (pg == current) {
+            m_unit = unit;
+        }
+        m_models[pg]->update(entries);
     }
-    m_model->update(entries);
     Q_EMIT keysChanged();
     if (previewKey() >= 0) {
         Q_EMIT pressedChanged();

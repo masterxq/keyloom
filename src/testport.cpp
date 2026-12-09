@@ -16,11 +16,13 @@
 #include "keyloomsettings.h"
 
 #include <QFile>
+
 #include <QJsonDocument>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <functional>
 
 #include <xkbcommon/xkbcommon-keysyms.h>
 
@@ -401,6 +403,20 @@ QJsonObject TestPort::keyboardState() const
         z[QStringLiteral("popup")] = QJsonArray::fromStringList(keyArea->popupKeys());
     }
     z[QStringLiteral("tasten")] = keys;
+    // Items drawing the keys: the same ones as long as no delegate was created again
+    if (keyArea) {
+        quint64 sum = 0;
+        int count = 0;
+        std::function<void(QQuickItem *)> walk = [&](QQuickItem *item) {
+            for (QQuickItem *c : item->childItems()) {
+                sum += quintptr(c) % 1000000007;
+                ++count;
+                walk(c);
+            }
+        };
+        walk(keyArea);
+        z[QStringLiteral("tasten_elemente")] = QJsonArray{count, double(sum % 1000000007)};
+    }
     return z;
 }
 

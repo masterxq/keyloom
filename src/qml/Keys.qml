@@ -24,86 +24,99 @@ Item {
     readonly property int actionEnter: 3
     readonly property int actionSpace: 4
 
+    // One set of keys per page, all kept; a page switch only changes which one is visible
     Repeater {
-        model: keys.keyArea.keyModel
+        model: keys.keyArea.pageModels
 
-        // Rows stay when the layout changes; only their data changes
         delegate: Item {
-            id: key
-            required property real keyX
-            required property real keyY
-            required property real keyWidth
-            required property real keyHeight
-            required property int action
-            required property string label
-            required property string hint
-            required property bool present
-            required property bool pressed
-            readonly property bool special: action !== keys.actionChar && action !== keys.actionSpace
-            readonly property string iconName: {
-                switch (action) {
-                case keys.actionShift:
-                    return keys.engine.shiftState === KeyboardEngine.CapsLock ? "keyboard-caps-locked-symbolic"
-                         : keys.engine.shiftState !== KeyboardEngine.ShiftOff ? "keyboard-caps-enabled-symbolic"
-                         : "keyboard-caps-disabled-symbolic";
-                case keys.actionBackspace:
-                    return "edit-clear-symbolic";
-                case keys.actionEnter:
-                    return "keyboard-enter-symbolic";
-                default:
-                    return "";
-                }
-            }
+            id: page
+            required property var modelData
+            required property int index
+            anchors.fill: parent
+            visible: index === keys.keyArea.page
 
-            visible: present
-            x: keyX
-            y: keyY
-            width: keyWidth
-            height: keyHeight
+            Repeater {
+                model: page.modelData
 
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: Theme.keyMargin
-                radius: Theme.radius
-                color: key.pressed ? Theme.keyPressedColor
-                     : (key.action === keys.actionShift && keys.engine.shiftState !== KeyboardEngine.ShiftOff) ? Qt.tint(Theme.keyColor, Qt.rgba(Theme.accentColor.r, Theme.accentColor.g, Theme.accentColor.b, 0.35))
-                     : key.special ? Theme.specialKeyColor : Theme.keyColor
+                // Rows stay when the layout changes; only their data changes
+                delegate: Item {
+                    id: key
+                    required property real keyX
+                    required property real keyY
+                    required property real keyWidth
+                    required property real keyHeight
+                    required property int action
+                    required property string label
+                    required property string hint
+                    required property bool present
+                    required property bool pressed
+                    readonly property bool special: action !== keys.actionChar && action !== keys.actionSpace
+                    readonly property string iconName: {
+                        switch (action) {
+                        case keys.actionShift:
+                            return keys.engine.shiftState === KeyboardEngine.CapsLock ? "keyboard-caps-locked-symbolic"
+                                 : keys.engine.shiftState !== KeyboardEngine.ShiftOff ? "keyboard-caps-enabled-symbolic"
+                                 : "keyboard-caps-disabled-symbolic";
+                        case keys.actionBackspace:
+                            return "edit-clear-symbolic";
+                        case keys.actionEnter:
+                            return "keyboard-enter-symbolic";
+                        default:
+                            return "";
+                        }
+                    }
 
-                Text {
-                    visible: key.iconName === "" && key.action !== keys.actionSpace && key.label !== ""
-                    anchors.centerIn: parent
-                    text: key.label
-                    color: Theme.textColor
-                    font.family: Theme.fontFamily
-                    font.pixelSize: key.special ? Math.round(parent.height * 0.3) : Math.round(parent.height * 0.45)
-                }
-                Text {
-                    visible: key.hint !== ""
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: 2
-                    text: key.hint
-                    color: Theme.hintColor
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Math.round(parent.height * 0.22)
-                }
-                Kirigami.Icon {
-                    visible: key.iconName !== ""
-                    anchors.centerIn: parent
-                    width: Math.round(Math.min(parent.width, parent.height) * 0.5)
-                    height: width
-                    color: Theme.textColor
-                    isMask: true
-                    source: key.iconName
-                }
-                // Space bar: the language, and the cursor mode while sliding
-                Text {
-                    visible: key.action === keys.actionSpace
-                    anchors.centerIn: parent
-                    text: keys.keyArea.cursorMode ? "◀ ▶" : keys.engine.languageName
-                    color: Theme.hintColor
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Math.round(parent.height * 0.25)
+                    visible: present
+                    x: keyX
+                    y: keyY
+                    width: keyWidth
+                    height: keyHeight
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: Theme.keyMargin
+                        radius: Theme.radius
+                        color: key.pressed ? Theme.keyPressedColor
+                             : (key.action === keys.actionShift && keys.engine.shiftState !== KeyboardEngine.ShiftOff) ? Qt.tint(Theme.keyColor, Qt.rgba(Theme.accentColor.r, Theme.accentColor.g, Theme.accentColor.b, 0.35))
+                             : key.special ? Theme.specialKeyColor : Theme.keyColor
+
+                        Text {
+                            visible: key.iconName === "" && key.action !== keys.actionSpace && key.label !== ""
+                            anchors.centerIn: parent
+                            text: key.label
+                            color: Theme.textColor
+                            font.family: Theme.fontFamily
+                            font.pixelSize: key.special ? Math.round(parent.height * 0.3) : Math.round(parent.height * 0.45)
+                        }
+                        Text {
+                            visible: key.hint !== ""
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.margins: 2
+                            text: key.hint
+                            color: Theme.hintColor
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Math.round(parent.height * 0.22)
+                        }
+                        Kirigami.Icon {
+                            visible: key.iconName !== ""
+                            anchors.centerIn: parent
+                            width: Math.round(Math.min(parent.width, parent.height) * 0.5)
+                            height: width
+                            color: Theme.textColor
+                            isMask: true
+                            source: key.iconName
+                        }
+                        // Space bar: the language, and the cursor mode while sliding
+                        Text {
+                            visible: key.action === keys.actionSpace
+                            anchors.centerIn: parent
+                            text: keys.keyArea.cursorMode ? "◀ ▶" : keys.engine.languageName
+                            color: Theme.hintColor
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Math.round(parent.height * 0.25)
+                        }
+                    }
                 }
             }
         }

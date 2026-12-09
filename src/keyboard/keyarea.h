@@ -13,12 +13,13 @@
 #include <QQuickItem>
 #include <QTimer>
 
+#include <array>
 #include <map>
 
 /**
- * The keys as QML draws them. Rows are kept when the layout changes (shift, page, language): a change of a
- * key only changes the data of its row, and rows not used by the current layout are marked absent, so that
- * the delegates are created once and not again on every switch.
+ * The keys of one page as QML draws them. Rows are kept when the layout changes (shift, language, field): a
+ * change of a key only changes the data of its row, and rows not used by the layout are marked absent, so
+ * that the delegates are created once and not again on every switch.
  */
 class KeyModel : public QAbstractListModel
 {
@@ -77,7 +78,8 @@ class KeyArea : public QQuickItem
     QML_ELEMENT
 
     Q_PROPERTY(KeyboardEngine *engine READ engine WRITE setEngine NOTIFY engineChanged)
-    Q_PROPERTY(QAbstractListModel *keyModel READ keyModel CONSTANT)
+    Q_PROPERTY(QVariantList pageModels READ pageModels CONSTANT)
+    Q_PROPERTY(int page READ page NOTIFY keysChanged)
     Q_PROPERTY(QList<int> pressedKeys READ pressedKeys NOTIFY pressedChanged)
     Q_PROPERTY(int previewKey READ previewKey NOTIFY pressedChanged)
     Q_PROPERTY(QRectF previewRect READ previewRect NOTIFY pressedChanged)
@@ -103,9 +105,18 @@ public:
     }
     void setEngine(KeyboardEngine *engine);
 
-    QAbstractListModel *keyModel() const
+    /// The keys of each page (keyboard::Page); all pages are kept, only the current one is shown
+    QVariantList pageModels() const
     {
-        return m_model;
+        QVariantList out;
+        for (KeyModel *m : m_models) {
+            out.append(QVariant::fromValue(static_cast<QObject *>(m)));
+        }
+        return out;
+    }
+    int page() const
+    {
+        return m_engine ? int(m_engine->page()) : 0;
     }
     QList<int> pressedKeys() const;
     int previewKey() const;
@@ -179,7 +190,7 @@ private:
     QPointer<KeyboardEngine> m_engine;
     std::vector<QRectF> m_cells;
     std::vector<keyboard::Key> m_keys;
-    KeyModel *m_model;
+    std::array<KeyModel *, 3> m_models;
     double m_unit = 0;
     std::map<int, Press> m_presses;
     QTimer m_longPress;
