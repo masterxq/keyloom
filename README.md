@@ -1,25 +1,33 @@
 # Keyloom
 
-An on-screen keyboard for Plasma, derived from [plasma-keyboard](https://invent.kde.org/plasma/plasma-keyboard) 6.8.3
-(Qt Virtual Keyboard, Wayland input-method-unstable-v1). It runs in any Plasma session with KWin, installs next to
-plasma-keyboard under its own names and is selected like any other virtual keyboard in System Settings ("Virtual
-Keyboard") or with
+An on-screen keyboard for Plasma Mobile and other Plasma sessions with KWin (Wayland input-method-unstable-v1). It
+started as a fork of [plasma-keyboard](https://invent.kde.org/plasma/plasma-keyboard) and has its own keys, text
+handling and panel since 1.0; it no longer uses Qt Virtual Keyboard. It installs under its own names and is selected
+like any other virtual keyboard in System Settings ("Virtual Keyboard") or with
 
     kwriteconfig6 --notify --file kwinrc --group Wayland --key InputMethod /usr/share/applications/io.github.masterxq.keyloom.desktop
 
-## What it adds to plasma-keyboard
+## Features
 
-- A strip above the keys with word suggestions and actions (paste, copy and cut of the selected text, speech input).
-- Word prediction from an n-gram language model: the suggestions take the preceding words into account, are ranked
-  by probability and include corrections of mistyped words, not only completions of the typed prefix. The keyboard
-  learns from what is typed; the learned data stays in the user's home directory. Nothing is learned or suggested in
-  password fields and fields marked as sensitive.
+- Keys drawn and hit-tested in one item: a tap counts for the nearest key, a second finger commits the first key
+  (fast two-thumb typing), long press offers alternatives (digits on the top row, accented letters), backspace
+  repeats, a swipe on the space bar moves the cursor. Layouts German (QWERTZ) and English (QWERTY), symbol pages,
+  number and phone pads; e-mail and URL fields get "@" or "/" next to the space bar.
+- A copy of the field's text that follows what the application reports and copes with applications that report
+  late, twice or not at all; word suggestions, corrections and automatic capitals work on this copy.
+- A strip above the keys with word suggestions, the clipboard chip (the text copied last, for two minutes after it
+  changed; without text in password fields and for password managers), copy and cut of the selected text and speech
+  input. A menu button opens the "more" level: edit page (cursor keys, select all, undo, redo where the field allows
+  it), clipboard history (Klipper), settings, language and hiding the keyboard. On a locked screen only the language
+  can be changed.
+- Word prediction from an n-gram language model: the suggestions take the preceding words into account and include
+  corrections of mistyped words. Optional automatic correction of clear typing errors, undone by backspace. The
+  keyboard learns from what is typed; the learned data stays in the user's home directory. Nothing is learned or
+  suggested in password fields and fields marked as sensitive.
 - Speech input that runs completely on the device (NeMo transducer models through ONNX Runtime). German dictation
   writes numbers as digits where written German uses them ("am 15. August 1940", "14:30 Uhr", "3,5 Prozent").
-- Suggestions and dictation follow the language of the active layout. Each language has its models in separate
-  packages; when the active language lacks one, an info button in the strip names what is missing.
-- Lower key rows, so that the keyboard with the suggestion strip covers about as much of the screen as
-  plasma-keyboard without it.
+- Suggestions and dictation follow the selected language; the language tile switches through the enabled languages.
+  When the language lacks a model, the tile names what is missing.
 
 Languages with models: German, English. Requests for further languages are welcome as
 [issues](https://github.com/masterxq/keyloom/issues).
@@ -29,7 +37,8 @@ Languages with models: German, English. Requests for further languages are welco
     cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr
     ninja -C build
 
-Dependencies are those of plasma-keyboard plus ONNX Runtime (`libonnxruntime-dev`), Qt Multimedia and KF6 GuiAddons.
+Dependencies: Qt 6 (Quick, Wayland client, Multimedia, D-Bus), KF6 (Config, CoreAddons, Crash, GuiAddons, I18n,
+KCMUtils, Kirigami), Wayland, xkbcommon and ONNX Runtime (`libonnxruntime-dev`); `debian/control` lists the packages.
 
 The models are not part of the source tree. `tools/data/build-data.sh <out> <download dir>` downloads their inputs
 (pinned by SHA-256) and builds `<out>/prediction/<lang>.lm` and `<out>/speech/<lang>/` for German and English; the
@@ -47,9 +56,9 @@ model packages only when their inputs (`tools/data`, `tools/lm`) change.
 
 ## License
 
-GPL as plasma-keyboard; see the SPDX headers and `LICENSES/`. Language and speech models are separate data files
+GPL; see the SPDX headers and `LICENSES/`. Language and speech models are separate data files
 with their own licenses, named in the SOURCES files `tools/data/build-data.sh` writes next to them: the word models are
 built from the Common Voice sentence collection (CC0-1.0) and Tatoeba (CC-BY-2.0-FR), the speech models are NVIDIA
 NeMo models (CC-BY-4.0).
 
-Parts of the code added on top of plasma-keyboard were written with the help of an AI assistant.
+Parts of the code were written with the help of an AI assistant.

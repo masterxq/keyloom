@@ -15,9 +15,8 @@ Build-Depends: debhelper-compat (= 13),
                libkf6guiaddons-dev (>= 6.26.0~),
                libkf6i18n-dev (>= 6.26.0~),
                libkf6kcmutils-dev (>= 6.26.0~),
-               liblayershellqtinterface-dev,
                libonnxruntime-dev,
-               libplasma-dev (>= 6.7.0~),
+               libxkbcommon-dev,
                libwayland-dev (>= 1.2~),
                pkgconf,
                plasma-wayland-protocols,
@@ -28,7 +27,6 @@ Build-Depends: debhelper-compat (= 13),
                qt6-base-private-dev (>= 6.10.0~),
                qt6-declarative-dev (>= 6.10.0~),
                qt6-multimedia-dev (>= 6.10.0~),
-               qt6-virtualkeyboard-dev (>= 6.10.0~),
                qt6-wayland-dev (>= 6.10.0~),
                qt6-wayland-private-dev (>= 6.10.0~),
                wayland-protocols (>= 1.19~),
@@ -42,8 +40,7 @@ Vcs-Git: https://github.com/masterxq/keyloom.git
 
 Package: keyloom
 Architecture: any
-Depends: qt6-virtualkeyboard-plugin,
-         ${misc:Depends},
+Depends: ${misc:Depends},
          ${qml6:Depends},
          ${shlibs:Depends},
 Recommends: keyloom-prediction-de,
@@ -51,14 +48,15 @@ Recommends: keyloom-prediction-de,
             systemsettings,
 Suggests: keyloom-prediction-en,
           keyloom-speech-en,
-          qml6-module-org-kde-bigscreen,
 Description: On-screen keyboard for Plasma with suggestions and dictation
- Keyloom is a copy of plasma-keyboard, the virtual keyboard of Plasma
- based on Qt Virtual Keyboard, that adds a suggestion strip above the
- keys: word predictions that take the preceding words into account and
- learn from what is typed, cut, copy and paste, and offline dictation.
- Suggestions and dictation follow the language of the active layout; the
- models of each language are in separate packages. Keys and strip
- together cover no more of the screen than plasma-keyboard.
+ Keyloom is an on-screen keyboard for Plasma on phones and tablets. Above
+ the keys a strip offers word suggestions that take the preceding words
+ into account and learn from what is typed, cut and copy of selected text,
+ the text copied last and offline dictation; a "more" level holds editing
+ keys, the clipboard history, the language switch and the settings.
+ The keyboard follows the text of the field it types into, also in fields
+ that do not report their text (terminals). Layouts: German and English.
+ Suggestions and dictation follow the active language; the models of each
+ language are in separate packages.
  It installs next to plasma-keyboard and is chosen as input method in the
  virtual keyboard settings.

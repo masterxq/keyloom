@@ -1,3 +1,13 @@
+keyloom (1.0.0) unstable; urgency=medium
+
+  * Own keys, text handling and panel without Qt Virtual Keyboard.
+  * Text mirror that copes with late, repeated and missing reports.
+  * Clipboard chip, clipboard history and edit page in the "more" level.
+  * Optional correction of clear typing errors.
+  * Only German and English layouts.
+
+ -- masterxq <masterxq@users.noreply.github.com>  Wed, 09 Dec 2026 23:00:00 +0100
+
 keyloom (6.8.3) unstable; urgency=medium
 
   * Packaging in the source tree, derived from the Debian package
