@@ -3,14 +3,13 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-set(PROJECT_VERSION "6.8.3")
+set(PROJECT_VERSION "1.0.0")
 
 project(keyloom VERSION ${PROJECT_VERSION})
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(PROJECT_DEP_VERSION "6.7.4")
 set(QT_MIN_VERSION "6.11.0")
 set(KF6_MIN_VERSION "6.30.0")
 
@@ -32,16 +31,18 @@ include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 include(KDEGitCommitHooks)
 
-option(PLASMA_KEYBOARD_SOUNDS_ENABLED "Whether to enable sound effect support, requires GPLv3 compliance" ON)
-option(PLASMA_KEYBOARD_VIBRATION_ENABLED "Whether to enable haptic feedback via vibrations, requires GPLv3 compliance" ON)
+option(KEYLOOM_SOUND_ENABLED "Whether to enable sound effect support, requires GPLv3 compliance" ON)
+option(KEYLOOM_VIBRATION_ENABLED "Whether to enable haptic feedback via vibrations, requires GPLv3 compliance" ON)
 set(KEYLOOM_ISSUES_URL "https://github.com/masterxq/keyloom/issues" CACHE STRING "Where users ask for languages the keyboard has no models for (shown in the keyboard)")
 
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS
     Multimedia
     Core
+    DBus
     Gui
+    Network
     Qml
-    VirtualKeyboard
+    Quick
     WaylandClient
 )
 
@@ -57,13 +58,11 @@ find_package(KF6 ${KF6_MIN_VERSION} REQUIRED COMPONENTS
     Crash
 )
 
-find_package(PlasmaQuick ${PROJECT_DEP_VERSION} REQUIRED)
-
 ecm_set_disabled_deprecation_versions(QT 6.11.0
     KF 6.29.0
 )
 
-ecm_setup_version(${PROJECT_VERSION} VARIABLE_PREFIX PLASMA_KEYBOARD VERSION_HEADER plasma_keyboard_version.h)
+ecm_setup_version(${PROJECT_VERSION} VARIABLE_PREFIX KEYLOOM VERSION_HEADER keyloom_version.h)
 
 find_package(PkgConfig REQUIRED)
 find_package(onnxruntime REQUIRED)

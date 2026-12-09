@@ -5,7 +5,6 @@
 
 #include <QList>
 #include <QObject>
-#include <qqmlregistration.h>
 
 #include "hapticinterface.h"
 #include "vibrationevent.h"
@@ -13,8 +12,6 @@
 class Vibration : public QObject
 {
     Q_OBJECT
-    QML_ELEMENT
-    QML_SINGLETON
 
 public:
     explicit Vibration(QObject *parent = nullptr);

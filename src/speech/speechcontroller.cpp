@@ -39,6 +39,9 @@ constexpr int MaxSegmentSamples = SampleRate * 25;
 constexpr int PartialStepSamples = SampleRate; // new audio between partial results
 constexpr double MinSpeechRms = 0.004;
 constexpr double SpeechOverNoise = 2.5;
+// Recording ends after this much silence following the last utterance, or without any speech since the start
+constexpr int SilenceAfterSpeechFrames = 4 * SampleRate / FrameSamples;
+constexpr int SilenceWithoutSpeechFrames = 8 * SampleRate / FrameSamples;
 
 /// Model output clean-up: no space before punctuation.
 QString tidy(QString t)
@@ -211,6 +214,8 @@ void SpeechController::start()
     m_inSpeech = false;
     m_speechFrames = 0;
     m_silenceFrames = 0;
+    m_quietFrames = 0;
+    m_heardSpeech = false;
     m_noise = -1;
     m_segment.clear();
     m_preroll.clear();
@@ -377,6 +382,12 @@ void SpeechController::processFrame(const float *frame, int n)
     }
 
     if (!m_inSpeech) {
+        ++m_quietFrames;
+        if (m_quietFrames >= (m_heardSpeech ? SilenceAfterSpeechFrames : SilenceWithoutSpeechFrames)) {
+            QMetaObject::invokeMethod(this, &SpeechController::stop, Qt::QueuedConnection);
+            m_quietFrames = 0;
+            return;
+        }
         m_preroll.insert(m_preroll.end(), frame, frame + n);
         if (int(m_preroll.size()) > PrerollSamples) {
             m_preroll.erase(m_preroll.begin(), m_preroll.end() - PrerollSamples);
@@ -402,6 +413,8 @@ void SpeechController::processFrame(const float *frame, int n)
 void SpeechController::startSegment()
 {
     m_inSpeech = true;
+    m_heardSpeech = true;
+    m_quietFrames = 0;
     ++m_utterance;
     m_silenceFrames = 0;
     m_segment = m_preroll;
@@ -412,6 +425,7 @@ void SpeechController::startSegment()
 void SpeechController::finishSegment()
 {
     m_inSpeech = false;
+    m_quietFrames = m_silenceFrames;
     m_speechFrames = 0;
     std::vector<float> audio;
     audio.swap(m_segment);

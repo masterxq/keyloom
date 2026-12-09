@@ -35,8 +35,6 @@ public:
     bool fillScreen() const;
     void setFillScreen(bool fillScreen);
 
-    Q_INVOKABLE void showSettings();
-
     /**
      * Initialize this window as an input panel for the compositor.
      *

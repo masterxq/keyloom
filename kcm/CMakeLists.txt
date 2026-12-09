@@ -8,8 +8,8 @@ kcmutils_add_qml_kcm(kcm_keyloom)
 kconfig_add_kcfg_files(kcm_keyloom GENERATE_MOC ../src/keyloomsettings.kcfgc)
 
 target_sources(kcm_keyloom PRIVATE
-    plasmakeyboardkcm.cpp
-    plasmakeyboardkcm.h
+    keyloomkcm.cpp
+    keyloomkcm.h
 )
 
 target_link_libraries(kcm_keyloom PRIVATE

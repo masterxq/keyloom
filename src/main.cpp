@@ -1,16 +1,15 @@
 /*
     SPDX-FileCopyrightText: 2024 Aleix Pol i Gonzalez <aleixpol@kde.org>
     SPDX-FileCopyrightText: 2025 Kristen McWilliam <kristen@kde.org>
+    SPDX-FileCopyrightText: 2026 masterxq
 
     SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 */
 
-#include "config-keyloom.h"
 #include "inputpanelintegration.h"
+#include "keyloom.h"
 #include "keyloomsettings.h"
-#include "layoutpathhelper.h"
-#include "logging.h"
-#include <plasma_keyboard_version.h>
+#include <keyloom_version.h>
 
 #include <KAboutData>
 #include <KConfigWatcher>
@@ -26,14 +25,10 @@
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QStandardPaths>
-#include <QWindow>
-#include <qpa/qwindowsysteminterface.h>
 
-// signal handler for SIGINT & SIGTERM
 #ifdef Q_OS_UNIX
 #include <KSignalHandler>
 #include <signal.h>
-#include <unistd.h>
 #endif
 
 // The keyboard was called moblix-keyboard before: its settings and learned words are taken over once
@@ -55,25 +50,40 @@ static void takeOverFormerName()
     }
 }
 
+// Settings of the earlier versions: the enabled layouts were locales ("de_DE")
+static void takeOverLocales()
+{
+    auto *settings = KeyloomSettings::self();
+    const KConfigGroup general = settings->sharedConfig()->group(QStringLiteral("General"));
+    if (!settings->enabledLanguages().isEmpty() || !general.hasKey("enabledLocales")) {
+        return;
+    }
+    QStringList languages;
+    for (const QString &locale : general.readEntry("enabledLocales", QStringList())) {
+        const QString code = locale.section(QLatin1Char('_'), 0, 0);
+        if (!code.isEmpty() && !languages.contains(code)) {
+            languages.append(code);
+        }
+    }
+    settings->setEnabledLanguages(languages);
+    settings->save();
+}
+
 int main(int argc, char **argv)
 {
-    qputenv("QT_IM_MODULE", QByteArray("qtvirtualkeyboard"));
-
-    initLayoutsPath();
-
     QGuiApplication application(argc, argv);
 
     KLocalizedString::setApplicationDomain("keyloom");
 
     KAboutData aboutData(QStringLiteral("keyloom"),
                          i18n("Keyloom"),
-                         QStringLiteral(PLASMA_KEYBOARD_VERSION_STRING),
+                         QStringLiteral(KEYLOOM_VERSION_STRING),
                          i18n("An on-screen keyboard for Plasma with word prediction and speech input"),
                          KAboutLicense::GPL,
-                         i18n("Copyright 2024, Aleix Pol Gonzalez"));
+                         i18n("Copyright 2024, Aleix Pol Gonzalez; 2026, masterxq"));
 
-    aboutData.addAuthor(i18n("Aleix Pol Gonzalez"), i18n("Author"), QStringLiteral("aleixpol@kde.org"));
-    aboutData.setOrganizationDomain("kde.org");
+    aboutData.addAuthor(i18n("Aleix Pol Gonzalez"), i18n("Wayland integration"), QStringLiteral("aleixpol@kde.org"));
+    aboutData.addAuthor(QStringLiteral("masterxq"), i18n("Author"));
     aboutData.setDesktopFileName(QStringLiteral("io.github.masterxq.keyloom"));
     application.setWindowIcon(QIcon::fromTheme(QStringLiteral("input-keyboard-virtual")));
     aboutData.setProgramLogo(application.windowIcon());
@@ -81,6 +91,7 @@ int main(int argc, char **argv)
     KAboutData::setApplicationData(aboutData);
 
     takeOverFormerName();
+    takeOverLocales();
 
     KCrash::initialize();
 
@@ -91,58 +102,37 @@ int main(int argc, char **argv)
         aboutData.processCommandLine(&parser);
     }
 
-    if (!PLASMA_KEYBOARD_SOUND_ENABLED) {
-        PlasmaKeyboardSettings::self()->setSoundEnabled(false);
-    }
+    // Settings changed by the configuration module
+    auto watcher = KConfigWatcher::create(KeyloomSettings::self()->sharedConfig());
+    QObject::connect(watcher.get(), &KConfigWatcher::configChanged, &application, [](const KConfigGroup &, const QByteArrayList &) {
+        KeyloomSettings::self()->sharedConfig()->reparseConfiguration();
+        KeyloomSettings::self()->load();
+    });
 
-    if (!PLASMA_KEYBOARD_VIBRATION_ENABLED) {
-        PlasmaKeyboardSettings::self()->setVibrationEnabled(false);
-    }
-
-    // Listen to config updates from kcm, and reparse
-    auto watcher = KConfigWatcher::create(PlasmaKeyboardSettings::self()->sharedConfig());
-    // clang-format off
-    QObject::connect(watcher.get(),
-        &KConfigWatcher::configChanged,
-        &application,
-        [](const KConfigGroup &, const QByteArrayList &) {
-            PlasmaKeyboardSettings::self()->sharedConfig()->reparseConfiguration();
-            PlasmaKeyboardSettings::self()->load();
-        });
-    // clang-format on
+    Keyloom keyloom;
 
     QQmlApplicationEngine view;
     KLocalization::setupLocalizedContext(&view);
-
-    QObject::connect(&view, &QQmlApplicationEngine::objectCreated, &application, [](QObject *object) {
-        auto window = qobject_cast<QWindow *>(object);
-        const bool initSuccessful = initInputPanelIntegration(window, InputPanelRole::Keyboard);
-
-        if (!initSuccessful) {
-            qCCritical(PlasmaKeyboard) << "Cannot run keyloom standalone. You can enable it in Plasma's System Settings app, on the “Virtual Keyboard” page.";
+    view.setInitialProperties({{QStringLiteral("keyloom"), QVariant::fromValue(&keyloom)}});
+    QObject::connect(&view, &QQmlApplicationEngine::objectCreated, &application, [&keyloom](QObject *object) {
+        auto window = qobject_cast<QQuickWindow *>(object);
+        if (!initInputPanelIntegration(window, InputPanelRole::Keyboard)) {
+            qCritical() << "Cannot run keyloom standalone. You can enable it in Plasma's System Settings app, on the “Virtual Keyboard” page.";
             exit(1);
         }
-
-        window->requestActivate();
-        window->setVisible(true);
+        keyloom.setWindow(window);
     });
     view.load(QUrl(QStringLiteral("qrc:/qt/qml/io/github/masterxq/keyloom/main.qml")));
 
 #ifdef Q_OS_UNIX
-    /**
-     * Set up signal handler for SIGINT and SIGTERM
-     */
     KSignalHandler::self()->watchSignal(SIGINT);
     KSignalHandler::self()->watchSignal(SIGTERM);
     QObject::connect(KSignalHandler::self(), &KSignalHandler::signalReceived, &application, [](int signal) {
         if (signal == SIGINT || signal == SIGTERM) {
-            qCDebug(PlasmaKeyboard) << "Received signal" << signal << ", exiting now.";
             QCoreApplication::quit();
         }
     });
 #endif
-
-    qCDebug(PlasmaKeyboard) << "Starting Plasma Keyboard application";
 
     return application.exec();
 }

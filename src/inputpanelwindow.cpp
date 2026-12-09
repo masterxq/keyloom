@@ -9,9 +9,6 @@
 
 #include "inputpanelintegration.h"
 
-#include <KSandbox>
-#include <QDesktopServices>
-#include <QProcess>
 #include <QScreen>
 #include <qnamespace.h>
 
@@ -87,15 +84,6 @@ void InputPanelWindow::showEvent(QShowEvent *event)
 {
     fitToScreen();
     QQuickWindow::showEvent(event);
-}
-
-void InputPanelWindow::showSettings()
-{
-    if (KSandbox::isInside()) {
-        QProcess::startDetached(QStringLiteral("kcmshell6"), {QStringLiteral("kcm_keyloom")});
-    } else {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("systemsettings:kcm_keyloom")));
-    }
 }
 
 bool InputPanelWindow::initInputPanel(InputPanelRole::Role role)

@@ -59,6 +59,11 @@ public:
     {
         return m_level;
     }
+    /// The microphone is open
+    bool recording() const
+    {
+        return m_source != nullptr;
+    }
     QString errorString() const
     {
         return m_error;
@@ -123,6 +128,8 @@ private:
     bool m_inSpeech = false;
     int m_speechFrames = 0;
     int m_silenceFrames = 0;
+    int m_quietFrames = 0; // frames outside of utterances since the last one or the start
+    bool m_heardSpeech = false;
     double m_noise = -1;
     size_t m_lastPartialSize = 0;
     int m_sequence = 0; // listening session; results of older sessions are dropped

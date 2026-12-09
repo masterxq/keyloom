@@ -586,6 +586,24 @@ void Predictor::learn(const QString &textBeforeCursor)
     m_userIndexValid = false;
 }
 
+bool Predictor::knows(const QString &word) const
+{
+    const QString lower = word.toLower();
+    const QStringList forms = {word, lower, capitalised(lower)};
+    for (const QString &f : forms) {
+        if (m_uni.contains(f)) {
+            return true;
+        }
+        if (m_base.isLoaded()) {
+            const QByteArray u = f.toUtf8();
+            if (m_base.id(std::string_view(u.constData(), size_t(u.size()))) >= 0) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 void Predictor::forget(const QString &word)
 {
     const int c = m_uni.take(word);

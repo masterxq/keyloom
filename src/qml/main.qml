@@ -1,203 +1,91 @@
 /*
     SPDX-FileCopyrightText: 2024 Aleix Pol i Gonzalez <aleixpol@kde.org>
-    SPDX-FileCopyrightText: 2026 Kristen McWilliam <kristen@kde.org>
+    SPDX-FileCopyrightText: 2026 masterxq
 
     SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 */
 
 import QtQuick
-import QtQuick.Controls as QQC2
-import QtQuick.VirtualKeyboard
-import QtQuick.VirtualKeyboard.Settings
+import QtQuick.Window
 
 import io.github.masterxq.keyloom
-import io.github.masterxq.keyloom.lib as PlasmaKeyboard
 
-import org.kde.kirigami as Kirigami
-
+// The window covers the screen (sized in C++, see InputPanelWindow); only the panel at the bottom takes input.
 InputPanelWindow {
     id: root
+
+    required property Keyloom keyloom
+    readonly property KeyboardEngine engine: keyloom.engine
+
     fillScreen: true
-    color: 'transparent'
+    color: "transparent"
 
-    onVisibleChanged: {
-        if (!visible) {
-            // Reset keyboard navigation when hidden
-            // Note: keyboard property is internal Qt API
-            if (inputPanel.keyboard.navigationModeActive) {
-                inputPanel.keyboard.navigationModeActive = false;
-            }
+    readonly property bool portrait: Screen.height > Screen.width
+    // Panel: 30 % of the screen height, at least 150; the strip takes its share from the keys
+    readonly property real panelHeight: Math.max(Screen.height * 0.3, 150)
+    readonly property real stripHeight: portrait ? 36 : 28
+    // Keys no wider than six times the panel height (landscape), centred
+    readonly property real contentWidth: Math.min(width - 2 * Theme.keyMargin, 6 * panelHeight)
 
-            // Close language dialog
-            languageDialog.close();
-            strip.infoOpen = false;
-        }
-    }
+    interactiveRegion: Qt.rect(panel.x, panel.y, panel.width, panel.height)
 
-    InputListenerItem {
-        id: thing
-        focus: true
-        engine: inputPanel.InputContext.inputEngine
-
-        keyboardNavigationActive: inputPanel.keyboard.navigationModeActive
-
-        onKeyNavigationPressed: (key) => {
-            // HACK: invoke the Qt VirtualKeyboard keyboard navigation feature ourselves
-            // See https://github.com/qt/qtvirtualkeyboard/blob/6d810ac41df96f1ad984f56e17f16860bec2abbf/src/virtualkeyboard/qvirtualkeyboardinputcontext_p.h#L110
-            inputPanel.InputContext.priv.navigationKeyPressed(key, false);
-        }
-        onKeyNavigationReleased: (key) => {
-            // HACK: invoke the Qt VirtualKeyboard keyboard navigation feature ourselves
-            inputPanel.InputContext.priv.navigationKeyReleased(key, false);
-        }
-    }
-
-    // Unified overlay system for diacritics, emoji, text expansion, etc.
-    OverlayWindow {
-        id: overlayWindow
-        controller: thing.overlayController
-        onCandidateSelected: (index) => thing.overlayController.commitCandidate(index)
-    }
-
-    interactiveRegion: Qt.rect(panelWrapper.x, panelWrapper.y, panelWrapper.width, panelWrapper.height)
-
-    Kirigami.ShadowedRectangle {
-        id: panelWrapper
-
-        LanguagePopup {
-            id: languageDialog
-            style: inputPanel.keyboard.style
-            keyboardPanel: inputPanel
-
-            onShowSettings: root.showSettings()
-        }
-
-        // Whether the panel takes the full width of the screen
-        readonly property bool isFullScreenWidth: PlasmaKeyboardSettings.panelFillScreenWidth
-
-        color: PlasmaKeyboard.BreezeConstants.keyboardBackgroundColor
-
-        // Provide shadow and radius when the keyboard is detached from edges
-        corners {
-            // The window isn't floating, so only curve the top
-            bottomLeftRadius: Kirigami.Units.cornerRadius
-            bottomRightRadius: Kirigami.Units.cornerRadius
-            topLeftRadius: isFullScreenWidth ? 0 : Kirigami.Units.cornerRadius
-            topRightRadius: isFullScreenWidth ? 0 : Kirigami.Units.cornerRadius
-        }
-        shadow {
-            size: isFullScreenWidth ? 0 : 16
-            color: Qt.rgba(0, 0, 0, 0.3)
-        }
-
-        // Starting x and y centers the panel on the bottom
-        x: (root.width / 2) - (width / 2)
+    Rectangle {
+        id: panel
+        objectName: "kl_panel"
+        width: root.width
+        height: root.panelHeight
         y: root.height - height
+        color: Theme.keyboardBackgroundColor
 
-        // Padding for background corners and panel drag area
-        readonly property real padding: isFullScreenWidth ? 0 : Kirigami.Units.largeSpacing
+        Item {
+            id: content
+            width: root.contentWidth
+            height: parent.height
+            anchors.horizontalCenter: parent.horizontalCenter
 
-        // Never let width & height to be 0, otherwise it can cause problems for setting interactiveRegion
-        width: inputPanel.width > 0 ? (inputPanel.width + padding * 2) : 100
-        height: inputPanel.height > 0 ? (inputPanel.height + strip.height + padding * 2) : 100
-
-        SuggestionStrip {
-            id: strip
-            assist: thing.assist
-            anchors {
-                top: parent.top
-                topMargin: parent.padding
-                left: inputPanel.left
-                right: inputPanel.right
+            Strip {
+                id: strip
+                keyloom: root.keyloom
+                width: parent.width
+                height: root.stripHeight
             }
-            onFeedback: {
-                if (PlasmaKeyboardSettings.vibrationEnabled) {
-                    Vibration.vibrate(PlasmaKeyboardSettings.vibrationMs);
+
+            Item {
+                id: body
+                anchors {
+                    top: strip.bottom
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                    bottomMargin: Theme.keyMargin
                 }
-            }
-        }
 
-        InputPanel {
-            id: inputPanel
-            anchors {
-                top: strip.bottom
-                left: parent.left
-                leftMargin: parent.padding
-            }
+                KeyArea {
+                    id: keyArea
+                    objectName: "kl_tasten"
+                    anchors.fill: parent
+                    engine: root.engine
+                    visible: root.engine.view === "keys"
+                    onKeyDown: root.keyloom.feedback.keyDown()
 
-            // height is calculated by InputPanel
-            width: inputPanel.keyboard.style ? inputPanel.keyboard.style.aspectRatio * inputPanel.keyboard.style.targetKeyboardHeight : 0
-
-            focusPolicy: Qt.NoFocus
-            externalLanguageSwitchEnabled: true
-            onExternalLanguageSwitch: (localeList, currentIndex) => {
-                languageDialog.show(inputPanel.keyboard.activeKey, localeList, currentIndex)
-            }
-
-            function updateLocales() {
-                if (PlasmaKeyboardSettings.enabledLocales.length === 0) {
-                    // If there are no enabled locales, set it to the current locale
-                    // NOTE: If Qt.locale().name is not valid, then all keyboard layouts will be shown.
-                    let locale = Qt.locale().name;
-                    if (locale === "C") {
-                        locale = "en_US";
+                    Keys {
+                        anchors.fill: parent
+                        keyArea: keyArea
+                        engine: root.engine
                     }
-                    VirtualKeyboardSettings.activeLocales = [locale];
-                } else {
-                    VirtualKeyboardSettings.activeLocales = PlasmaKeyboardSettings.enabledLocales;
                 }
-            }
 
-            Connections {
-                target: VirtualKeyboardSettings
-                function onAvailableLocalesChanged() {
-                    inputPanel.updateLocales();
+                More {
+                    anchors.fill: parent
+                    keyloom: root.keyloom
+                    visible: !keyArea.visible
                 }
-            }
 
-            Connections {
-                target: PlasmaKeyboardSettings
-                function onEnabledLocalesChanged() {
-                    inputPanel.updateLocales();
-                }
-            }
-
-            Component.onCompleted: {
-                VirtualKeyboardSettings.styleName = "Keyloom";
-                inputPanel.updateLocales();
-            }
-        }
-
-        // What the active language lacks, over the keys; a tap closes it
-        Rectangle {
-            visible: strip.infoOpen
-            anchors {
-                top: strip.bottom
-                left: inputPanel.left
-                right: inputPanel.right
-                bottom: inputPanel.bottom
-            }
-            color: PlasmaKeyboard.BreezeConstants.keyboardBackgroundColor
-
-            MouseArea {
-                anchors.fill: parent
-                onClicked: strip.infoOpen = false
-            }
-
-            QQC2.Label {
-                anchors.fill: parent
-                anchors.margins: Kirigami.Units.gridUnit
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                wrapMode: Text.Wrap
-                textFormat: Text.StyledText
-                color: PlasmaKeyboard.BreezeConstants.keyTextColor
-                linkColor: Kirigami.Theme.linkColor
-                // Plain text with line breaks; addresses become links
-                text: strip.missingInfo.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>").replace(/(https?:\/\/\S+)/g, "<a href=\"$1\">$1</a>")
-                onLinkActivated: (link) => {
-                    strip.infoOpen = false;
-                    Qt.openUrlExternally(link);
+                Toast {
+                    text: root.keyloom.assist.toast
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: parent.height * 0.08
                 }
             }
         }

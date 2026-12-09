@@ -7,12 +7,11 @@
 
 #pragma once
 
-#include <QKeyEvent>
 #include <QObject>
+#include <QStringList>
 #include <memory>
 
 class InputMethod;
-class Keyboard;
 class InputMethodContext;
 
 /**
@@ -59,25 +58,22 @@ public:
         content_purpose_terminal = 12, // input for a terminal
     };
     Q_ENUM(ContentPurpose)
-    /**
-     * Intercept key events
-     */
-    void setGrabbing(bool grabbing);
-
     void setPreEditString(const QString &text);
-    void moveCursor(int cusorPosition, int anchorPosition);
     void setPreEditCursor(int cursorPosition);
-    void setPreEditStyle(int startPosition, int length, int style);
-    void deleteSurroundingText(int cursorPos, int length);
+    void deleteSurroundingText(int index, int length);
     void commit(const QString &text);
 
     enum KeyState {
         Released = 0,
         Pressed = 1,
-        Repeated = 2
     };
-    void keysym(uint timestamp, uint sym, KeyState state, uint modifiers);
-    void key(KeyState state, quint32 scancode);
+    /// Sends a key symbol, pressed and released
+    void keysym(uint sym, uint modifiers = 0);
+    /// Declares the modifier names; bit i of the modifier masks of keysym() is the i-th name
+    void setModifiersMap(const QStringList &names);
+    /// Sends a raw key (evdev code) to the focused client, interpreted with the compositor's keymap
+    void key(quint32 keycode, KeyState state);
+    void modifiers(quint32 depressed, quint32 group = 0);
 
     ContentHint contentHint() const;
     ContentPurpose contentPurpose() const;
@@ -91,6 +87,7 @@ public:
 
 Q_SIGNALS:
     void contextChanged();
+    void activated();
     void surroundingTextChanged();
     void cursorChanged();
     void contentTypeChanged();
@@ -99,20 +96,7 @@ Q_SIGNALS:
     void deactivate();
     void preferredLanguageChanged(const QString &language);
 
-    /**
-     * A key has been pressed
-     * Set the event to accepted to block the key being sent to the client
-     */
-    void keyPressed(QKeyEvent *keyEvent);
-    void keyReleased(QKeyEvent *keyEvent);
-
-protected:
-    // move to private when this facade wraps everything
-
 private:
-    void setGrabbingInternal();
-
-    bool m_grabbing = false;
-    std::shared_ptr<Keyboard> m_keyboard;
     std::shared_ptr<InputMethodContext> m_context = nullptr;
+    QByteArray m_modifiersMap;
 };

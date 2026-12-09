@@ -1,10 +1,21 @@
 # SPDX-FileCopyrightText: 2024 Aleix Pol <aleixpol@kde.org>
 # SPDX-FileCopyrightText: 2025 Devin Lin <devin@kde.org>
 # SPDX-FileCopyrightText: 2025 Kristen McWilliam <kristen@kde.org>
+# SPDX-FileCopyrightText: 2026 masterxq
 #
 # SPDX-License-Identifier: BSD-2-Clause
 
 configure_file(config-keyloom.h.cmake ${CMAKE_CURRENT_BINARY_DIR}/config-keyloom.h)
+
+# Text mirror and field profile without Wayland and UI, also used by the autotests
+add_library(keyloom_core STATIC
+    core/textmirror.cpp
+    core/textmirror.h
+    core/fieldprofile.h
+)
+target_include_directories(keyloom_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(keyloom_core PUBLIC Qt::Core)
+set_target_properties(keyloom_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_executable(keyloom)
 
@@ -14,11 +25,15 @@ ecm_add_qtwayland_client_protocol(keyloom PROTOCOL "${Wayland_DATADIR}/wayland.x
 
 target_sources(keyloom PRIVATE
     main.cpp
+    keyloom.cpp
+    keyloom.h
+    testport.cpp
+    testport.h
+    feedback.cpp
+    feedback.h
     inputpanelintegration.cpp
     inputpanelintegration.h
     inputpanelrole.h
-    inputlisteneritem.cpp
-    inputlisteneritem.h
     inputmethod.cpp
     inputmethod_p.h
     inputpanelwindow.cpp
@@ -29,23 +44,20 @@ target_sources(keyloom PRIVATE
     qwaylandinputpanelshellintegration_p.h
     qwaylandinputpanelsurface.cpp
     qwaylandinputpanelsurface_p.h
-    overlay/overlaycontroller.cpp
-    overlay/overlaycontroller.h
-    overlay/candidatemodel.cpp
-    overlay/candidatemodel.h
-    overlay/overlaytrigger.cpp
-    overlay/overlaytrigger.h
-    overlay/longpresstrigger.cpp
-    overlay/longpresstrigger.h
-    overlay/diacriticsdataloader.cpp
-    overlay/diacriticsdataloader.h
-    overlay/diacritics.qrc
-    overlay/prefixquerytrigger.cpp
-    overlay/prefixquerytrigger.h
-    overlay/textexpansiontrigger.cpp
-    overlay/textexpansiontrigger.h
-    keyboardassist.cpp
-    keyboardassist.h
+    core/fieldsession.cpp
+    core/fieldsession.h
+    core/shortcuts.cpp
+    core/shortcuts.h
+    keyboard/layout.cpp
+    keyboard/layout.h
+    keyboard/keyboardengine.cpp
+    keyboard/keyboardengine.h
+    keyboard/keyarea.cpp
+    keyboard/keyarea.h
+    assist/assist.cpp
+    assist/assist.h
+    assist/clipboard.cpp
+    assist/clipboard.h
     prediction/ngrammodel.cpp
     prediction/ngrammodel.h
     prediction/predictor.cpp
@@ -61,7 +73,7 @@ target_sources(keyloom PRIVATE
     speech/speechcontroller.h
 )
 
-if(PLASMA_KEYBOARD_VIBRATION_ENABLED)
+if(KEYLOOM_VIBRATION_ENABLED)
     set_source_files_properties(dbus/org.sigxcpu.Feedback.Haptic.xml PROPERTIES INCLUDE vibrationevent.h)
     qt_add_dbus_interfaces(dbusinterface_SRCS
         dbus/org.sigxcpu.Feedback.Haptic.xml)
@@ -74,7 +86,7 @@ if(PLASMA_KEYBOARD_VIBRATION_ENABLED)
     )
 endif()
 
-if(PLASMA_KEYBOARD_SOUND_ENABLED)
+if(KEYLOOM_SOUND_ENABLED)
     target_sources(keyloom PRIVATE
         soundresources.qrc
     )
@@ -85,7 +97,7 @@ kde_source_files_enable_exceptions(speech/transducer.cpp)
 
 ecm_qt_declare_logging_category(keyloom
     HEADER logging.h
-    IDENTIFIER "PlasmaKeyboard"
+    IDENTIFIER "KEYLOOM"
     CATEGORY_NAME "io.github.masterxq.keyloom"
     DESCRIPTION "Keyloom"
     DEFAULT_SEVERITY Warning
@@ -98,27 +110,32 @@ ecm_add_qml_module(keyloom
     QtQuick
 )
 
+set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 ecm_target_qml_sources(keyloom SOURCES
     qml/main.qml
-    qml/LanguagePopup.qml
-    qml/LanguagePopupDelegate.qml
-    qml/DiacriticsOverlay.qml
-    qml/OverlayWindow.qml
-    qml/SuggestionStrip.qml
+    qml/Theme.qml
+    qml/Keys.qml
+    qml/Strip.qml
+    qml/More.qml
+    qml/Toast.qml
 )
 ecm_finalize_qml_module(keyloom)
 
 kconfig_add_kcfg_files(keyloom GENERATE_MOC keyloomsettings.kcfgc)
 
+# The QML type registration includes the headers by file name
 target_include_directories(keyloom PRIVATE
     ${CMAKE_BINARY_DIR}
-    # Add directories to include path for QML type registration
     ${CMAKE_CURRENT_SOURCE_DIR}
-    ${CMAKE_CURRENT_SOURCE_DIR}/overlay
+    ${CMAKE_CURRENT_SOURCE_DIR}/assist
+    ${CMAKE_CURRENT_SOURCE_DIR}/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/keyboard
+    ${CMAKE_CURRENT_SOURCE_DIR}/speech
 )
 
 target_link_libraries(keyloom
     PRIVATE
+    keyloom_core
     KF6::CoreAddons
     KF6::I18n
     KF6::I18nQml
@@ -129,11 +146,11 @@ target_link_libraries(keyloom
     onnxruntime::onnxruntime
     Qt::Multimedia
     PkgConfig::XKBCommon
-    Plasma::PlasmaQuick
     Qt::DBus
     Qt::Gui
     Qt::GuiPrivate
-    Qt::VirtualKeyboard
+    Qt::Network
+    Qt::Quick
     Qt::WaylandClient
     Qt::WaylandClientPrivate
     Wayland::Client
@@ -141,12 +158,6 @@ target_link_libraries(keyloom
 
 install(TARGETS keyloom ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 install(PROGRAMS io.github.masterxq.keyloom.desktop DESTINATION ${KDE_INSTALL_APPDIR})
-
-add_subdirectory(styles)
-add_subdirectory(qmlplugin)
-
-install(DIRECTORY layouts DESTINATION ${CMAKE_INSTALL_PREFIX}/share/keyloom)
-install(DIRECTORY overlay/diacritics DESTINATION ${CMAKE_INSTALL_PREFIX}/share/keyloom)
 
 install(FILES keyloomsettings.kcfg DESTINATION ${KDE_INSTALL_KCFGDIR})
 

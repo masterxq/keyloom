@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
  - SPDX-FileCopyrightText: 2025 Devin Lin <devin@kde.org>
- - SPDX-FileCopyrightText: 2026 Kristen McWilliam <kristen@kde.org>
+ - SPDX-FileCopyrightText: 2026 masterxq
  - SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 -->
 <kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
@@ -10,6 +10,31 @@
                           http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
     <kcfgfile name="keyloomrc" />
     <group name="General">
+        <entry key="enabledLanguages" type="StringList">
+            <label>Languages the language switch goes through (ISO 639-1); empty means all.</label>
+            <default></default>
+        </entry>
+        <entry key="language" type="String">
+            <label>Active language.</label>
+            <default></default>
+        </entry>
+        <entry key="suggestionsEnabled" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry key="learningEnabled" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry key="autoCorrectEnabled" type="Bool">
+            <label>Whether clear typing errors are corrected when a word is finished.</label>
+            <default>true</default>
+        </entry>
+        <entry key="microphoneInStrip" type="Bool">
+            <label>Whether the strip above the keys shows the dictation button.</label>
+            <default>true</default>
+        </entry>
+        <entry key="autoCapitalizationEnabled" type="Bool">
+            <default>true</default>
+        </entry>
         <entry key="soundEnabled" type="Bool">
             <default>false</default>
         </entry>
@@ -18,30 +43,6 @@
         </entry>
         <entry key="vibrationMs" type="Int">
             <default>10</default>
-        </entry>
-        <entry key="enabledLocales" type="StringList">
-            <default></default>
-        </entry>
-        <entry key="keyboardNavigationEnabled" type="Bool">
-            <default>false</default>
-        </entry>
-        <entry key="autoCapitalizationEnabled" type="Bool">
-            <label>Whether auto capitalization is enabled.</label>
-            <default>true</default>
-        </entry>
-        <entry key="panelFillScreenWidth" type="Bool">
-            <label>Whether the keyboard panel fills the screen width.</label>
-            <default>true</default>
-        </entry>
-        <entry key="diacriticsPopupEnabled" type="Bool">
-            <label>Whether holding a physical key shows diacritic options.</label>
-            <default>true</default>
-        </entry>
-        <entry key="diacriticsHoldThresholdMs" type="Int">
-            <label>Delay (ms) before showing diacritics when holding a physical key.</label>
-            <min>100</min>
-            <max>1500</max>
-            <default>600</default>
         </entry>
     </group>
 </kcfg>

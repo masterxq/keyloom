@@ -77,6 +77,8 @@ public:
 
     /// Removes a learned word and all n-grams ending in it.
     void forget(const QString &word);
+    /// The word (in this or lower-case or capitalised form) is in the model or was learned
+    bool knows(const QString &word) const;
 
 private:
     struct Scored {
