@@ -12,6 +12,7 @@
 
 class Keyloom;
 class QLocalServer;
+class QQuickWindow;
 class QLocalSocket;
 
 /**
@@ -20,6 +21,8 @@ class QLocalSocket;
  * "ab" ms), "marke", "commit", "preedit", "loeschen" (bytes "vor"/"nach", then "text"), "taste" (key name),
  * "ausblenden", "einblenden", "keyloom_einblenden", "tastatur" (mirror, profile, keys and strip elements in
  * screen coordinates, suggestions, chip, microphone), "ansicht" (view of the panel) and "aktion".
+ * The log also holds the panel window: "fenster" (visible, size, interactive region on each change) and
+ * "umschalten" (ms from a new layout of the keys to the next frame on screen).
  */
 class TestPort : public QObject
 {
@@ -27,6 +30,9 @@ class TestPort : public QObject
 
 public:
     TestPort(Keyloom *keyboard, const QString &path, QObject *parent = nullptr);
+
+    /// The panel window was created
+    void watchWindow(QQuickWindow *window);
 
 private:
     QJsonObject handle(const QJsonObject &request);
@@ -39,4 +45,5 @@ private:
     QElapsedTimer m_clock;
     QJsonArray m_log;
     bool m_surroundingSeen = false;
+    QElapsedTimer m_switch; ///< runs from a new layout of the keys to the next frame
 };

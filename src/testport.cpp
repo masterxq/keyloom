@@ -8,6 +8,7 @@
 #include "assist/assist.h"
 #include "assist/clipboard.h"
 #include "core/fieldsession.h"
+#include "inputpanelwindow.h"
 #include "inputplugin.h"
 #include "keyboard/keyarea.h"
 #include "keyboard/keyboardengine.h"
@@ -134,6 +135,37 @@ TestPort::TestPort(Keyloom *keyboard, const QString &path, QObject *parent)
     });
     connect(input, &InputPlugin::contentTypeChanged, this, [this, input] {
         event(QStringLiteral("content_type"), {{QStringLiteral("hint"), int(input->contentHint())}, {QStringLiteral("purpose"), int(input->contentPurpose())}});
+    });
+}
+
+void TestPort::watchWindow(QQuickWindow *window)
+{
+    auto *panel = qobject_cast<InputPanelWindow *>(window);
+    auto report = [this, window, panel] {
+        const QRect r = panel ? panel->interactiveRegion() : QRect();
+        event(QStringLiteral("fenster"),
+              {{QStringLiteral("sichtbar"), window->isVisible()},
+               {QStringLiteral("groesse"), QJsonArray{window->width(), window->height()}},
+               {QStringLiteral("bereich"), QJsonArray{r.x(), r.y(), r.width(), r.height()}}});
+    };
+    connect(window, &QWindow::visibleChanged, this, report);
+    connect(window, &QWindow::widthChanged, this, report);
+    connect(window, &QWindow::heightChanged, this, report);
+    if (panel) {
+        connect(panel, &InputPanelWindow::interactiveRegionChanged, this, report);
+    }
+    if (auto *keyArea = qobject_cast<KeyArea *>(findItem(window->contentItem(), QStringLiteral("kl_tasten")))) {
+        connect(keyArea, &KeyArea::keysChanged, this, [this] {
+            if (!m_switch.isValid()) {
+                m_switch.start();
+            }
+        });
+    }
+    connect(window, &QQuickWindow::frameSwapped, this, [this] {
+        if (m_switch.isValid()) {
+            event(QStringLiteral("umschalten"), {{QStringLiteral("ms"), m_switch.nsecsElapsed() / 100000 / 10.0}});
+            m_switch.invalidate();
+        }
     });
 }
 

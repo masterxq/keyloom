@@ -18,8 +18,8 @@ InputMethod::InputMethod()
         this,
         [this]() {
             if (!isActive()) {
-                qCDebug(KEYLOOM) << "Connection to the Wayland compositor has been lost; exiting keyloom.";
-                QCoreApplication::quit();
+                qCWarning(KEYLOOM) << "The compositor withdrew the input method interface; exiting";
+                QCoreApplication::exit(1);
             }
         },
         Qt::QueuedConnection);

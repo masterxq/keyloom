@@ -7,12 +7,62 @@
 
 #include "keyboardengine.h"
 
+#include <QAbstractListModel>
 #include <QElapsedTimer>
 #include <QPointer>
 #include <QQuickItem>
 #include <QTimer>
 
 #include <map>
+
+/**
+ * The keys as QML draws them. Rows are kept when the layout changes (shift, page, language): a change of a
+ * key only changes the data of its row, and rows not used by the current layout are marked absent, so that
+ * the delegates are created once and not again on every switch.
+ */
+class KeyModel : public QAbstractListModel
+{
+    Q_OBJECT
+
+public:
+    enum Role {
+        KeyXRole = Qt::UserRole + 1,
+        KeyYRole,
+        KeyWidthRole,
+        KeyHeightRole,
+        ActionRole,
+        LabelRole,
+        HintRole,
+        PresentRole,
+        PressedRole,
+    };
+
+    struct Entry {
+        QRectF rect;
+        int action = -1;
+        QString label;
+        QString hint;
+        bool pressed = false;
+        bool operator==(const Entry &o) const
+        {
+            return rect == o.rect && action == o.action && label == o.label && hint == o.hint && pressed == o.pressed;
+        }
+    };
+
+    using QAbstractListModel::QAbstractListModel;
+
+    int rowCount(const QModelIndex &parent = {}) const override;
+    QVariant data(const QModelIndex &index, int role) const override;
+    QHash<int, QByteArray> roleNames() const override;
+
+    /// Takes the keys of the current layout; rows beyond them become absent
+    void update(const std::vector<Entry> &entries);
+    void setPressed(const QList<int> &pressed);
+
+private:
+    std::vector<Entry> m_rows;
+    int m_present = 0;
+};
 
 /**
  * The touch surface of the keys. All touch points are handled here: the key of a touch is the cell nearest
@@ -27,9 +77,11 @@ class KeyArea : public QQuickItem
     QML_ELEMENT
 
     Q_PROPERTY(KeyboardEngine *engine READ engine WRITE setEngine NOTIFY engineChanged)
-    Q_PROPERTY(QVariantList keys READ keys NOTIFY keysChanged)
+    Q_PROPERTY(QAbstractListModel *keyModel READ keyModel CONSTANT)
     Q_PROPERTY(QList<int> pressedKeys READ pressedKeys NOTIFY pressedChanged)
     Q_PROPERTY(int previewKey READ previewKey NOTIFY pressedChanged)
+    Q_PROPERTY(QRectF previewRect READ previewRect NOTIFY pressedChanged)
+    Q_PROPERTY(QString previewLabel READ previewLabel NOTIFY pressedChanged)
     Q_PROPERTY(QStringList popupKeys READ popupKeys NOTIFY popupChanged)
     Q_PROPERTY(int popupIndex READ popupIndex NOTIFY popupChanged)
     Q_PROPERTY(QRectF popupRect READ popupRect NOTIFY popupChanged)
@@ -51,12 +103,17 @@ public:
     }
     void setEngine(KeyboardEngine *engine);
 
-    QVariantList keys() const
+    QAbstractListModel *keyModel() const
     {
-        return m_keyList;
+        return m_model;
     }
     QList<int> pressedKeys() const;
     int previewKey() const;
+    QRectF previewRect() const
+    {
+        return cell(previewKey());
+    }
+    QString previewLabel() const;
     QStringList popupKeys() const
     {
         return m_popupKeys;
@@ -82,6 +139,7 @@ public:
 
 Q_SIGNALS:
     void engineChanged();
+    /// The keys were laid out anew (layout, shift or size changed)
     void keysChanged();
     void pressedChanged();
     void popupChanged();
@@ -121,7 +179,7 @@ private:
     QPointer<KeyboardEngine> m_engine;
     std::vector<QRectF> m_cells;
     std::vector<keyboard::Key> m_keys;
-    QVariantList m_keyList;
+    KeyModel *m_model;
     double m_unit = 0;
     std::map<int, Press> m_presses;
     QTimer m_longPress;

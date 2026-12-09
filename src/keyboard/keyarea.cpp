@@ -26,8 +26,101 @@ double distance(const QRectF &r, const QPointF &p)
 const Key NoKey;
 } // namespace
 
+int KeyModel::rowCount(const QModelIndex &parent) const
+{
+    return parent.isValid() ? 0 : int(m_rows.size());
+}
+
+QVariant KeyModel::data(const QModelIndex &index, int role) const
+{
+    if (!index.isValid() || index.row() >= int(m_rows.size())) {
+        return {};
+    }
+    const Entry &e = m_rows[index.row()];
+    switch (role) {
+    case KeyXRole:
+        return e.rect.x();
+    case KeyYRole:
+        return e.rect.y();
+    case KeyWidthRole:
+        return e.rect.width();
+    case KeyHeightRole:
+        return e.rect.height();
+    case ActionRole:
+        return e.action;
+    case LabelRole:
+        return e.label;
+    case HintRole:
+        return e.hint;
+    case PresentRole:
+        return index.row() < m_present;
+    case PressedRole:
+        return e.pressed;
+    }
+    return {};
+}
+
+QHash<int, QByteArray> KeyModel::roleNames() const
+{
+    return {{KeyXRole, "keyX"},
+            {KeyYRole, "keyY"},
+            {KeyWidthRole, "keyWidth"},
+            {KeyHeightRole, "keyHeight"},
+            {ActionRole, "action"},
+            {LabelRole, "label"},
+            {HintRole, "hint"},
+            {PresentRole, "present"},
+            {PressedRole, "pressed"}};
+}
+
+void KeyModel::update(const std::vector<Entry> &entries)
+{
+    const int n = int(entries.size());
+    const int old = int(m_rows.size());
+    if (n > old) {
+        beginInsertRows({}, old, n - 1);
+        m_rows.resize(n);
+        for (int i = old; i < n; ++i) {
+            m_rows[i] = entries[i];
+        }
+        const int oldPresent = m_present;
+        m_present = n;
+        endInsertRows();
+        for (int i = 0; i < old; ++i) {
+            if (!(m_rows[i] == entries[i]) || i >= oldPresent) {
+                m_rows[i] = entries[i];
+                Q_EMIT dataChanged(index(i), index(i));
+            }
+        }
+        return;
+    }
+    const int oldPresent = m_present;
+    m_present = n;
+    for (int i = 0; i < old; ++i) {
+        const bool presentChanged = (i < n) != (i < oldPresent);
+        if (i < n && !(m_rows[i] == entries[i])) {
+            m_rows[i] = entries[i];
+            Q_EMIT dataChanged(index(i), index(i));
+        } else if (presentChanged) {
+            Q_EMIT dataChanged(index(i), index(i), {PresentRole});
+        }
+    }
+}
+
+void KeyModel::setPressed(const QList<int> &pressed)
+{
+    for (int i = 0; i < int(m_rows.size()); ++i) {
+        const bool p = pressed.contains(i);
+        if (m_rows[i].pressed != p) {
+            m_rows[i].pressed = p;
+            Q_EMIT dataChanged(index(i), index(i), {PressedRole});
+        }
+    }
+}
+
 KeyArea::KeyArea(QQuickItem *parent)
     : QQuickItem(parent)
+    , m_model(new KeyModel(this))
 {
     setAcceptTouchEvents(true);
     setAcceptedMouseButtons(Qt::LeftButton);
@@ -37,6 +130,9 @@ KeyArea::KeyArea(QQuickItem *parent)
         openPopup(m_longPressId);
     });
     connect(&m_repeat, &QTimer::timeout, this, &KeyArea::repeat);
+    connect(this, &KeyArea::pressedChanged, this, [this] {
+        m_model->setPressed(pressedKeys());
+    });
 }
 
 void KeyArea::setEngine(KeyboardEngine *engine)
@@ -87,7 +183,8 @@ void KeyArea::relayout()
 {
     m_cells.clear();
     m_keys.clear();
-    m_keyList.clear();
+    std::vector<KeyModel::Entry> entries;
+    const QList<int> pressed = pressedKeys();
     if (m_engine && width() > 0 && height() > 0) {
         const Layout &l = m_engine->layout();
         const double rowHeight = height() / std::max<qsizetype>(1, l.rows.size());
@@ -99,22 +196,24 @@ void KeyArea::relayout()
                 const QRectF r(x, y, k.width * m_unit, rowHeight);
                 m_cells.push_back(r);
                 m_keys.push_back(k);
-                QVariantMap m;
-                m[QStringLiteral("x")] = r.x();
-                m[QStringLiteral("y")] = r.y();
-                m[QStringLiteral("width")] = r.width();
-                m[QStringLiteral("height")] = r.height();
-                m[QStringLiteral("action")] = int(k.action);
-                m[QStringLiteral("label")] = m_engine->keyText(k);
+                KeyModel::Entry e;
+                e.rect = r;
+                e.action = int(k.action);
+                e.label = m_engine->keyText(k);
                 // First alternative as a hint (digits on the top row)
-                m[QStringLiteral("hint")] = !k.alternatives.isEmpty() && k.alternatives.first().at(0).isDigit() ? k.alternatives.first() : QString();
-                m_keyList.append(m);
+                e.hint = !k.alternatives.isEmpty() && k.alternatives.first().at(0).isDigit() ? k.alternatives.first() : QString();
+                e.pressed = pressed.contains(int(entries.size()));
+                entries.push_back(e);
                 x += r.width();
             }
             y += rowHeight;
         }
     }
+    m_model->update(entries);
     Q_EMIT keysChanged();
+    if (previewKey() >= 0) {
+        Q_EMIT pressedChanged();
+    }
 }
 
 int KeyArea::keyAt(const QPointF &pos) const
@@ -149,6 +248,12 @@ int KeyArea::previewKey() const
         return -1;
     }
     return it->second.key;
+}
+
+QString KeyArea::previewLabel() const
+{
+    const int k = previewKey();
+    return k >= 0 && m_engine ? m_engine->keyText(key(k)) : QString();
 }
 
 bool KeyArea::cursorMode() const

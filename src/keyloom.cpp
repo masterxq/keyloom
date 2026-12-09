@@ -74,6 +74,9 @@ Keyloom::~Keyloom() = default;
 void Keyloom::setWindow(QQuickWindow *window)
 {
     m_window = window;
+    if (m_testPort) {
+        m_testPort->watchWindow(window);
+    }
     connect(window, &QWindow::visibleChanged, this, [this](bool visible) {
         if (!visible) {
             panelHidden();

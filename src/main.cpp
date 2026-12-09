@@ -28,7 +28,10 @@
 
 #ifdef Q_OS_UNIX
 #include <KSignalHandler>
+#include <chrono>
 #include <signal.h>
+#include <thread>
+#include <unistd.h>
 #endif
 
 // The keyboard was called moblix-keyboard before: its settings and learned words are taken over once
@@ -68,6 +71,11 @@ static void takeOverLocales()
     settings->setEnabledLanguages(languages);
     settings->save();
 }
+
+#ifdef Q_OS_UNIX
+// Time to clean up (learned words are saved) after SIGTERM before the process ends without it
+constexpr int ExitGraceMs = 2000;
+#endif
 
 int main(int argc, char **argv)
 {
@@ -128,9 +136,16 @@ int main(int argc, char **argv)
     KSignalHandler::self()->watchSignal(SIGINT);
     KSignalHandler::self()->watchSignal(SIGTERM);
     QObject::connect(KSignalHandler::self(), &KSignalHandler::signalReceived, &application, [](int signal) {
-        if (signal == SIGINT || signal == SIGTERM) {
-            QCoreApplication::quit();
+        if (signal != SIGINT && signal != SIGTERM) {
+            return;
         }
+        // KWin waits for the input method to end before it starts another one or goes on. exit() does not
+        // ask the windows to close as quit() does; should cleaning up hang, the process ends anyway.
+        std::thread([] {
+            std::this_thread::sleep_for(std::chrono::milliseconds(ExitGraceMs));
+            _exit(0);
+        }).detach();
+        QCoreApplication::exit(0);
     });
 #endif
 

@@ -25,20 +25,41 @@ Item {
     readonly property int actionSpace: 4
 
     Repeater {
-        model: keys.keyArea.keys
+        model: keys.keyArea.keyModel
 
+        // Rows stay when the layout changes; only their data changes
         delegate: Item {
             id: key
-            required property var modelData
-            required property int index
-            readonly property bool pressed: keys.keyArea.pressedKeys.indexOf(index) >= 0
-            readonly property int action: modelData.action
+            required property real keyX
+            required property real keyY
+            required property real keyWidth
+            required property real keyHeight
+            required property int action
+            required property string label
+            required property string hint
+            required property bool present
+            required property bool pressed
             readonly property bool special: action !== keys.actionChar && action !== keys.actionSpace
+            readonly property string iconName: {
+                switch (action) {
+                case keys.actionShift:
+                    return keys.engine.shiftState === KeyboardEngine.CapsLock ? "keyboard-caps-locked-symbolic"
+                         : keys.engine.shiftState !== KeyboardEngine.ShiftOff ? "keyboard-caps-enabled-symbolic"
+                         : "keyboard-caps-disabled-symbolic";
+                case keys.actionBackspace:
+                    return "edit-clear-symbolic";
+                case keys.actionEnter:
+                    return "keyboard-enter-symbolic";
+                default:
+                    return "";
+                }
+            }
 
-            x: modelData.x
-            y: modelData.y
-            width: modelData.width
-            height: modelData.height
+            visible: present
+            x: keyX
+            y: keyY
+            width: keyWidth
+            height: keyHeight
 
             Rectangle {
                 anchors.fill: parent
@@ -49,44 +70,31 @@ Item {
                      : key.special ? Theme.specialKeyColor : Theme.keyColor
 
                 Text {
-                    visible: key.action === keys.actionChar || (key.special && key.modelData.label !== "")
+                    visible: key.iconName === "" && key.action !== keys.actionSpace && key.label !== ""
                     anchors.centerIn: parent
-                    text: key.modelData.label
+                    text: key.label
                     color: Theme.textColor
                     font.family: Theme.fontFamily
                     font.pixelSize: key.special ? Math.round(parent.height * 0.3) : Math.round(parent.height * 0.45)
                 }
                 Text {
-                    visible: key.modelData.hint !== ""
+                    visible: key.hint !== ""
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.margins: 2
-                    text: key.modelData.hint
+                    text: key.hint
                     color: Theme.hintColor
                     font.family: Theme.fontFamily
                     font.pixelSize: Math.round(parent.height * 0.22)
                 }
                 Kirigami.Icon {
-                    visible: source !== ""
+                    visible: key.iconName !== ""
                     anchors.centerIn: parent
                     width: Math.round(Math.min(parent.width, parent.height) * 0.5)
                     height: width
                     color: Theme.textColor
                     isMask: true
-                    source: {
-                        switch (key.action) {
-                        case keys.actionShift:
-                            return keys.engine.shiftState === KeyboardEngine.CapsLock ? "keyboard-caps-locked-symbolic"
-                                 : keys.engine.shiftState !== KeyboardEngine.ShiftOff ? "keyboard-caps-enabled-symbolic"
-                                 : "keyboard-caps-disabled-symbolic";
-                        case keys.actionBackspace:
-                            return "edit-clear-symbolic";
-                        case keys.actionEnter:
-                            return "keyboard-enter-symbolic";
-                        default:
-                            return "";
-                        }
-                    }
+                    source: key.iconName
                 }
                 // Space bar: the language, and the cursor mode while sliding
                 Text {
@@ -103,19 +111,19 @@ Item {
 
     // Preview of the pressed letter above its key
     Rectangle {
-        readonly property var keyData: keys.keyArea.previewKey >= 0 ? keys.keyArea.keys[keys.keyArea.previewKey] : null
-        visible: keyData !== null && keys.keyArea.popupKeys.length === 0
-        x: keyData ? keyData.x + (keyData.width - width) / 2 : 0
-        y: keyData ? keyData.y - height + Theme.keyMargin : 0
-        width: keyData ? Math.max(keyData.width, keyData.height * 0.8) : 0
-        height: keyData ? keyData.height : 0
+        readonly property rect keyRect: keys.keyArea.previewRect
+        visible: keys.keyArea.previewKey >= 0 && keys.keyArea.popupKeys.length === 0
+        x: keyRect.x + (keyRect.width - width) / 2
+        y: keyRect.y - height + Theme.keyMargin
+        width: Math.max(keyRect.width, keyRect.height * 0.8)
+        height: keyRect.height
         radius: Theme.radius
         color: Theme.popupColor
         border.color: Theme.popupBorderColor
         z: 2
         Text {
             anchors.centerIn: parent
-            text: parent.keyData ? parent.keyData.label : ""
+            text: keys.keyArea.previewLabel
             color: Theme.textColor
             font.family: Theme.fontFamily
             font.pixelSize: Math.round(parent.height * 0.5)
