@@ -13,6 +13,7 @@
 
 #include <KLocalizedString>
 
+#include <QElapsedTimer>
 #include <QStandardPaths>
 
 #include <xkbcommon/xkbcommon-keysyms.h>
@@ -256,6 +257,8 @@ void Assist::scheduleUpdate()
 
 void Assist::updateSuggestions()
 {
+    QElapsedTimer took;
+    took.start();
     QStringList list;
     const core::TextMirror &mirror = m_session->mirror();
     if (predictionActive() && !mirror.state().hasSelection() && !m_session->hasPreview() && !dictating()) {
@@ -267,6 +270,7 @@ void Assist::updateSuggestions()
         for (const auto &s : sugg) {
             list << s.text;
         }
+        qCDebug(KEYLOOM) << "suggestions in" << took.elapsed() << "ms";
     }
     if (list != m_suggestions) {
         m_suggestions = list;
