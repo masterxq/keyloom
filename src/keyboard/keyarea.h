@@ -95,7 +95,7 @@ public:
     static constexpr int RepeatDelayMs = 600;
     static constexpr int RepeatIntervalMs = 50;
     /// Space bar: cursor step in key widths
-    static constexpr double CursorStepKeys = 0.6;
+    static constexpr double CursorStepKeys = 0.35;
 
     explicit KeyArea(QQuickItem *parent = nullptr);
 
