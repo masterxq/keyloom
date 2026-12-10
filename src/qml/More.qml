@@ -100,6 +100,9 @@ Item {
         focusPolicy: Qt.NoFocus
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.preferredWidth: 1
+        Layout.preferredHeight: 1
+        opacity: enabled ? 1 : 0.35
         contentItem: RowLayout {
             spacing: Kirigami.Units.smallSpacing
             Item {
@@ -178,38 +181,41 @@ Item {
         }
     }
 
-    // Edit: only what is possible in the field
+    // Edit: keys of equal size in fixed places; what the field does not allow is greyed out
     GridLayout {
         anchors.fill: parent
         visible: more.engine.view === "edit" && !more.locked
         columns: 4
+        rows: 3
         rowSpacing: 0
         columnSpacing: 0
+        uniformCellWidths: true
+        uniformCellHeights: true
 
         EditButton {
             objectName: "kl_b_ausschneiden"
-            visible: more.session.canCopy
+            enabled: more.session.canCopy
             text: i18nc("@action:button", "Cut")
             iconName: "edit-cut"
             onClicked: more.assist.cut()
         }
         EditButton {
             objectName: "kl_b_kopieren"
-            visible: more.session.canCopy
+            enabled: more.session.canCopy
             text: i18nc("@action:button", "Copy")
             iconName: "edit-copy"
             onClicked: more.assist.copy()
         }
         EditButton {
             objectName: "kl_b_einfuegen"
-            visible: more.clipboard.hasText
+            enabled: more.clipboard.hasText
             text: i18nc("@action:button", "Paste")
             iconName: "edit-paste"
             onClicked: more.assist.paste()
         }
         EditButton {
             objectName: "kl_b_alles"
-            visible: more.session.shortcuts
+            enabled: more.session.shortcuts
             text: i18nc("@action:button", "Select all")
             iconName: "edit-select-all"
             onClicked: more.assist.shortcut("selectAll")
@@ -238,14 +244,14 @@ Item {
         }
         EditButton {
             objectName: "kl_b_rueckgaengig"
-            visible: more.session.shortcuts
+            enabled: more.session.shortcuts
             text: i18nc("@action:button", "Undo")
             iconName: "edit-undo"
             onClicked: more.assist.shortcut("undo")
         }
         EditButton {
             objectName: "kl_b_wiederholen"
-            visible: more.session.shortcuts
+            enabled: more.session.shortcuts
             text: i18nc("@action:button", "Redo")
             iconName: "edit-redo"
             onClicked: more.assist.shortcut("redo")

@@ -47,7 +47,7 @@ QQuickItem *findItem(QQuickItem *item, const QString &name)
     return nullptr;
 }
 
-void collect(QQuickItem *item, QJsonObject &elements, QJsonArray &hidden, KeyArea *&keyArea)
+void collect(QQuickItem *item, QJsonObject &elements, QJsonArray &hidden, QJsonArray &inactive, KeyArea *&keyArea)
 {
     if (!item) {
         return;
@@ -59,8 +59,9 @@ void collect(QQuickItem *item, QJsonObject &elements, QJsonArray &hidden, KeyAre
         const auto children = item->childItems();
         for (QQuickItem *c : children) {
             QJsonObject ignored;
+            QJsonArray ignoredInactive;
             KeyArea *none = nullptr;
-            collect(c, ignored, hidden, none);
+            collect(c, ignored, hidden, ignoredInactive, none);
         }
         return;
     }
@@ -70,10 +71,13 @@ void collect(QQuickItem *item, QJsonObject &elements, QJsonArray &hidden, KeyAre
     const QString name = item->objectName();
     if (name.startsWith(QLatin1String("kl_"))) {
         elements[name.mid(3)] = rectJson(item->mapRectToScene(QRectF(0, 0, item->width(), item->height())));
+        if (!item->isEnabled()) {
+            inactive.append(name.mid(3));
+        }
     }
     const auto children = item->childItems();
     for (QQuickItem *c : children) {
-        collect(c, elements, hidden, keyArea);
+        collect(c, elements, hidden, inactive, keyArea);
     }
 }
 
@@ -381,15 +385,17 @@ QJsonObject TestPort::keyboardState() const
 
     QJsonObject elements;
     QJsonArray hidden;
+    QJsonArray inactive;
     KeyArea *keyArea = nullptr;
     QQuickWindow *w = m_keyboard->window();
     if (w) {
         z[QStringLiteral("fenster")] = QJsonArray{w->width(), w->height()};
         z[QStringLiteral("sichtbar")] = w->isVisible();
-        collect(w->contentItem(), elements, hidden, keyArea);
+        collect(w->contentItem(), elements, hidden, inactive, keyArea);
     }
     z[QStringLiteral("elemente")] = elements;
     z[QStringLiteral("versteckt")] = hidden;
+    z[QStringLiteral("inaktiv")] = inactive;
     QJsonArray keys;
     if (keyArea) {
         for (int i = 0; i < keyArea->keyCount(); ++i) {
