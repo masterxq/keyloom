@@ -1,4 +1,4 @@
-keyloom (1.0.0) unstable; urgency=medium
+keyloom (1:1.0.0) unstable; urgency=medium
 
   * Own keys, text handling and panel without Qt Virtual Keyboard.
   * Text mirror that copes with late, repeated and missing reports.

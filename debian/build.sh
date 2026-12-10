@@ -19,8 +19,9 @@
 # .g<commit>. For keyloom the commit is HEAD; for keyloom-data it is the last
 # commit that changed its inputs (tools/data, tools/lm), so a commit that
 # changes only the code leaves the version of the models as it is. Every
-# later commit builds a higher version; the ".git" form sorts above the
-# earlier versions 6.8.3.git<date>.<commit>-<revision>.
+# later commit builds a higher version. The epoch 1: lets the 1.0 versions
+# sort above the earlier versions 6.8.3.git<date>.<commit>; file names and
+# VERSION carry the version without the epoch, as dpkg names the files.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DATA=0
@@ -50,6 +51,7 @@ else
 fi
 stamp=$(TZ=UTC git log -1 --date=format-local:%Y%m%d.%H%M%S --format=%cd "$C")
 V=$up.git$stamp.g$(git rev-parse --short=7 "$C")
+EPOCH=1:
 echo "$P $V for $ARCH"
 
 W=$(mktemp -d)
@@ -66,7 +68,7 @@ fi
 # This build's changelog entry, dated by the commit
 branch=$(git rev-parse --abbrev-ref HEAD)
 {
-	printf '%s (%s) %s; urgency=medium\n\n' "$P" "$V" "$SUITE"
+	printf '%s (%s) %s; urgency=medium\n\n' "$P" "$EPOCH$V" "$SUITE"
 	printf '  * Build of %s at %s.\n\n' "$branch" "$C"
 	printf ' -- %s  %s\n\n' "$(sed -n 's/^Maintainer: //p' "$PKGDIR/control")" "$(git log -1 --format=%cD "$C")"
 	cat "$PKGDIR/changelog"
