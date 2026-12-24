@@ -1,0 +1,2 @@
+usr/lib/*/libexec/keyloom-speech-service
+usr/share/dbus-1/services/io.github.masterxq.Speech.service

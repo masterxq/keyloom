@@ -40,7 +40,8 @@ Vcs-Git: https://github.com/masterxq/keyloom.git
 
 Package: keyloom
 Architecture: any
-Depends: ${misc:Depends},
+Depends: keyloom-speech-service (= ${binary:Version}),
+         ${misc:Depends},
          ${qml6:Depends},
          ${shlibs:Depends},
 Recommends: keyloom-prediction-de,
@@ -60,3 +61,19 @@ Description: On-screen keyboard for Plasma with suggestions and dictation
  language are in separate packages.
  It installs next to plasma-keyboard and is chosen as input method in the
  virtual keyboard settings.
+
+Package: keyloom-speech-service
+Architecture: any
+Depends: default-dbus-session-bus | dbus-session-bus,
+         ${misc:Depends},
+         ${shlibs:Depends},
+Recommends: keyloom-speech-de,
+Suggests: keyloom-speech-en,
+Description: Offline speech recognition service for the desktop session
+ A D-Bus service (io.github.masterxq.Speech) that records from a microphone,
+ cuts the audio into utterances at pauses and recognises them on the device
+ without network access. The Keyloom on-screen keyboard dictates through it;
+ other programs of the session can use it as well, one at a time.
+ It starts on demand and quits after 90 seconds without use, which gives
+ back the memory of the speech model. The models of each language are in
+ separate packages.

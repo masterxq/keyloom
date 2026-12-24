@@ -1,0 +1,6 @@
+usr/bin/keyloom
+usr/lib/*/qt6/plugins/plasma/kcms/systemsettings/kcm_keyloom.so
+usr/share/applications
+usr/share/config.kcfg
+usr/share/locale
+usr/share/metainfo

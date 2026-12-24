@@ -132,6 +132,7 @@ License: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 
 Files: autotests/numberstest.cpp
        autotests/numbersentest.cpp
+       autotests/segmentertest.cpp
        autotests/textmirrortest.cpp
        src/assist/*
        src/core/*
@@ -144,10 +145,15 @@ Files: autotests/numberstest.cpp
        src/qml/Strip.qml
        src/qml/Toast.qml
        src/speech/*
+       src/speechservice/*
        src/testport.*
        tools/*
 Copyright: 2026, masterxq
 License: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+
+Files: src/speechservice/CMakeLists.txt
+Copyright: 2026, masterxq
+License: BSD-2-Clause
 
 Files: debian/build.sh
 Copyright: 2026, masterxq

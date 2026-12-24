@@ -26,11 +26,31 @@ like any other virtual keyboard in System Settings ("Virtual Keyboard") or with
   suggested in password fields and fields marked as sensitive.
 - Speech input that runs completely on the device (NeMo transducer models through ONNX Runtime). German dictation
   writes numbers as digits where written German uses them ("am 15. August 1940", "14:30 Uhr", "3,5 Prozent").
+- The speech recognition is a D-Bus service of its own, which other programs can use as well (see below).
 - Suggestions and dictation follow the selected language; the language tile switches through the enabled languages.
   When the language lacks a model, the tile names what is missing.
 
 Languages with models: German, English. Requests for further languages are welcome as
 [issues](https://github.com/masterxq/keyloom/issues).
+
+## Speech service
+
+`keyloom-speech-service` recognises speech for the programs of the session, one recording at a time. D-Bus starts it on
+demand; it quits after 90 seconds without use, which gives back the memory of the model. Name `io.github.masterxq.Speech`,
+object `/io/github/masterxq/Speech`, interface `io.github.masterxq.Speech1`:
+
+- `Start(a{sv} options) -> u id` opens the microphone. Options: `language` (s, `de`), `source` (s, name of the PipeWire
+  source, default: the default microphone), `single` (b, end after the first utterance, false), `partial` (b, results
+  while an utterance is spoken, true), `numbers` (b, numbers as digits, true). Errors: `io.github.masterxq.Speech.Error.Busy`
+  while another program records, `io.github.masterxq.Speech.Error.Failed` without a model or microphone. A second `Start`
+  of the same program ends its first recording.
+- `Stop(u id)` ends the recording, what was said is still recognised; `Cancel(u id)` drops it.
+- Property `Languages` (as): languages with an installed model.
+- Signals, sent only to the program that started the recording: `StateChanged(u id, s state)` with `loading`,
+  `listening` or `finishing`, `Level(u id, d level)` from 0 to 1, `Partial(u id, s text)` (replaces the previous one; empty:
+  it was not speech), `Final(u id, s text)` per utterance and at last `Finished(u id, s error)`.
+
+An utterance ends with a pause of 700 ms, the recording after 4 seconds without speech (8 seconds at the start).
 
 ## Building
 
@@ -48,11 +68,11 @@ keyboard looks for them under `keyloom/prediction` and `keyloom/speech/<lang>` i
 ## Debian packages
 
 `debian/build.sh` builds the Debian packages of the committed tree in a container: source package `keyloom`
-(`debian/`, the keyboard) and, with `--data`, source package `keyloom-data` (`tools/data/debian/`, the model packages
-`keyloom-prediction-de`, `keyloom-prediction-en`, `keyloom-speech-de`, `keyloom-speech-en`). GitHub Actions build the
-arm64 packages from main and publish them to the APT registry
-[codeberg.org/tuxling](https://codeberg.org/tuxling/-/packages) (suite `testing`): `keyloom` on every push, the
-model packages only when their inputs (`tools/data`, `tools/lm`) change.
+(`debian/`, the keyboard and `keyloom-speech-service`) and, with `--data`, source package `keyloom-data`
+(`tools/data/debian/`, the model packages `keyloom-prediction-de`, `keyloom-prediction-en`, `keyloom-speech-de`,
+`keyloom-speech-en`). GitHub Actions build the arm64 packages from main and publish them to the APT registry
+[codeberg.org/tuxling](https://codeberg.org/tuxling/-/packages) (suite `testing`): `keyloom` and
+`keyloom-speech-service` on every push, the model packages only when their inputs (`tools/data`, `tools/lm`) change.
 
 ## License
 

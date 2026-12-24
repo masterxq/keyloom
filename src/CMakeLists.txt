@@ -17,6 +17,8 @@ target_include_directories(keyloom_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(keyloom_core PUBLIC Qt::Core)
 set_target_properties(keyloom_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+add_subdirectory(speechservice)
+
 add_executable(keyloom)
 
 ecm_add_qtwayland_client_protocol(keyloom PROTOCOL ${WaylandProtocols_DATADIR}/unstable/input-method/input-method-unstable-v1.xml BASENAME input-method-unstable-v1)
@@ -62,13 +64,6 @@ target_sources(keyloom PRIVATE
     prediction/ngrammodel.h
     prediction/predictor.cpp
     prediction/predictor.h
-    speech/melfeatures.cpp
-    speech/melfeatures.h
-    speech/numbers.cpp
-    speech/numbers_en.cpp
-    speech/numbers.h
-    speech/transducer.cpp
-    speech/transducer.h
     speech/speechcontroller.cpp
     speech/speechcontroller.h
 )
@@ -91,9 +86,6 @@ if(KEYLOOM_SOUND_ENABLED)
         soundresources.qrc
     )
 endif()
-
-# ONNX Runtime reports errors through C++ exceptions
-kde_source_files_enable_exceptions(speech/transducer.cpp)
 
 ecm_qt_declare_logging_category(keyloom
     HEADER logging.h
@@ -143,7 +135,6 @@ target_link_libraries(keyloom
     KF6::ConfigGui
     KF6::Crash
     KF6::GuiAddons
-    onnxruntime::onnxruntime
     Qt::Multimedia
     PkgConfig::XKBCommon
     Qt::DBus

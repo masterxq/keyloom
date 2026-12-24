@@ -21,3 +21,8 @@ ecm_add_test(numbersentest.cpp ${CMAKE_SOURCE_DIR}/src/speech/numbers_en.cpp
     LINK_LIBRARIES Qt::Core Qt::Test
 )
 target_include_directories(numbersentest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
+ecm_add_test(segmentertest.cpp
+    TEST_NAME segmentertest
+    LINK_LIBRARIES keyloom_segmenter Qt::Test
+)

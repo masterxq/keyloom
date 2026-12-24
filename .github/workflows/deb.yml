@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 masterxq
 # SPDX-License-Identifier: GPL-2.0-or-later
-# The Debian package keyloom for arm64, built by debian/build.sh on every push
+# The Debian packages keyloom and keyloom-speech-service for arm64, built by debian/build.sh on every push
 # to main and on request (Actions, "Run workflow"). A build of main is
 # published to the APT registry codeberg.org/tuxling (suite testing) by the
 # reusable workflow of masterxq/pocket-debs, which also removes the previous

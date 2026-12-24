@@ -9,7 +9,8 @@
 # machine; ARCH=arm64 on another machine emulates arm64 with qemu-user.
 #
 # Two source packages come from this tree:
-#   keyloom        the keyboard (debian/), architecture dependent
+#   keyloom        the keyboard and keyloom-speech-service (debian/),
+#                  architecture dependent
 #   keyloom-data   (--data) the models keyloom-prediction-<lang> and
 #                  keyloom-speech-<lang> (tools/data/debian/), architecture
 #                  independent; tools/data/build-data.sh downloads the inputs
@@ -106,6 +107,7 @@ if [ $DATA = 1 ]; then
 	A=all
 else
 	has keyloom_${V}_$ARCH.deb usr/bin/keyloom
+	has keyloom-speech-service_${V}_$ARCH.deb usr/share/dbus-1/services/io.github.masterxq.Speech.service
 	A=$ARCH
 fi
 sha256sum -- ./*_"$V"* | sed 's| \./| |' > SHA256SUMS."$V"
