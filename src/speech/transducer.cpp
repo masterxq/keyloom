@@ -12,7 +12,9 @@
 #include <chrono>
 #include <dirent.h>
 #include <fstream>
+#include <iostream>
 #include <sstream>
+#include <streambuf>
 #include <unordered_map>
 
 namespace speech
@@ -21,6 +23,30 @@ namespace speech
 namespace
 {
 using Clock = std::chrono::steady_clock;
+
+/// ONNX Runtime with the ONNX library of the system registers the operators
+/// twice, and that library writes several hundred lines about it to std::cerr
+/// when the first model is loaded. They mean nothing and would fill the
+/// journal. Errors come as exceptions.
+class QuietErrors : std::streambuf
+{
+public:
+    QuietErrors()
+        : m_before(std::cerr.rdbuf(this))
+    {
+    }
+    ~QuietErrors() override
+    {
+        std::cerr.rdbuf(m_before);
+    }
+
+private:
+    int overflow(int c) override
+    {
+        return traits_type::not_eof(c);
+    }
+    std::streambuf *m_before;
+};
 
 double msSince(Clock::time_point start)
 {
@@ -185,6 +211,7 @@ bool TransducerModel::load(const std::string &directory, int threads, std::strin
         d->options.SetIntraOpNumThreads(threads);
         d->options.SetInterOpNumThreads(1);
         d->options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_ALL);
+        const QuietErrors quiet;
         d->encoder = std::make_unique<Ort::Session>(d->env, enc.c_str(), d->options);
         Ort::SessionOptions small;
         small.SetIntraOpNumThreads(1);
